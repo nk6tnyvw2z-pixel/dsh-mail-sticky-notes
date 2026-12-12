@@ -32,7 +32,7 @@
           "source": {
             "type": "git",
             "url": "https://github.com/nk6tnyvw2z-pixel/dsh-mail-sticky-notes",
-            "commit": "0000000000000000000000000000000000000000"
+            "commit": "af05a1559c4e97ed30e09e9abdb7510c902511de"
           },
           "engines": {
             "dsh": ">=0.2.2-rc.5"
