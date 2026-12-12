@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "邮件便签墙",
+    "description": "在 DeepSeek Harness 里把来信变成一面待办便签墙：配置 IMAP 定时拉取，用大模型或关键词规则提取待办，手动修改永远不会被刷新覆盖。另有独立的手记卡片区，可随手记录、上色、标状态，和邮件待办完全分开。",
+    "detail": "docs/DETAIL.zh.md"
+  }
+}

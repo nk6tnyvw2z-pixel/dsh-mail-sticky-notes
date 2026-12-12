@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "Mail sticky notes",
+    "description": "Turns incoming mail into a sticky-note wall inside DeepSeek Harness. Configure IMAP polling, extract action items with an LLM or keyword rules, and never lose your manual edits to a refresh. A separate free-form card area lets you jot colored, status-tagged notes that stay completely apart from mail todos.",
+    "detail": "docs/DETAIL.md"
+  }
+}

@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="300" viewBox="0 0 640 300">
+  <rect width="640" height="300" fill="#EEF2F7"/>
+  <rect x="0" y="0" width="640" height="44" fill="#FFFFFF"/>
+  <circle cx="26" cy="22" r="7" fill="#F5D56E" stroke="#C9A227" stroke-width="1.5"/>
+  <rect x="44" y="16" width="120" height="12" rx="6" fill="#C7D2DF"/>
+  <rect x="500" y="14" width="56" height="16" rx="8" fill="#E3E9F0"/>
+  <rect x="566" y="14" width="56" height="16" rx="8" fill="#2F6FB0"/>
+
+  <rect x="28" y="66" width="180" height="100" rx="8" fill="#F5D56E"/>
+  <rect x="28" y="66" width="6" height="100" rx="3" fill="#D64545"/>
+  <rect x="44" y="84" width="96" height="9" rx="4" fill="#6B5B1F"/>
+  <rect x="44" y="102" width="148" height="6" rx="3" fill="#8A7630"/>
+  <rect x="44" y="114" width="130" height="6" rx="3" fill="#8A7630"/>
+  <rect x="44" y="132" width="44" height="14" rx="7" fill="#FFFFFF"/>
+
+  <rect x="224" y="66" width="180" height="100" rx="8" fill="#8FC7F0"/>
+  <rect x="224" y="66" width="6" height="100" rx="3" fill="#E0A92E"/>
+  <rect x="240" y="84" width="110" height="9" rx="4" fill="#1F5F8B"/>
+  <rect x="240" y="102" width="148" height="6" rx="3" fill="#3E7CA6"/>
+  <rect x="240" y="114" width="120" height="6" rx="3" fill="#3E7CA6"/>
+  <rect x="240" y="132" width="44" height="14" rx="7" fill="#FFFFFF"/>
+
+  <rect x="420" y="66" width="192" height="100" rx="8" fill="#C8E6C4"/>
+  <rect x="420" y="66" width="6" height="100" rx="3" fill="#7A9E7B"/>
+  <rect x="436" y="84" width="100" height="9" rx="4" fill="#2F5E33"/>
+  <rect x="436" y="102" width="160" height="6" rx="3" fill="#527E55"/>
+  <rect x="436" y="114" width="138" height="6" rx="3" fill="#527E55"/>
+  <rect x="436" y="132" width="44" height="14" rx="7" fill="#FFFFFF"/>
+
+  <rect x="28" y="182" width="180" height="92" rx="8" fill="#EAC3E8"/>
+  <rect x="28" y="182" width="6" height="92" rx="3" fill="#B05AA8"/>
+  <rect x="44" y="200" width="90" height="9" rx="4" fill="#6B2F66"/>
+  <rect x="44" y="218" width="148" height="6" rx="3" fill="#97528F"/>
+  <rect x="44" y="230" width="120" height="6" rx="3" fill="#97528F"/>
+
+  <rect x="224" y="182" width="180" height="92" rx="8" fill="#F0F1F3"/>
+  <rect x="224" y="182" width="6" height="92" rx="3" fill="#9AA3AD"/>
+  <rect x="240" y="200" width="104" height="9" rx="4" fill="#4A5560"/>
+  <rect x="240" y="218" width="148" height="6" rx="3" fill="#838D97"/>
+  <rect x="240" y="230" width="132" height="6" rx="3" fill="#838D97"/>
+
+  <rect x="420" y="182" width="192" height="92" rx="8" fill="#F7E9B8"/>
+  <rect x="420" y="182" width="6" height="92" rx="3" fill="#C9A227"/>
+  <rect x="436" y="200" width="112" height="9" rx="4" fill="#6B5B1F"/>
+  <rect x="436" y="218" width="160" height="6" rx="3" fill="#8A7630"/>
+  <rect x="436" y="230" width="146" height="6" rx="3" fill="#8A7630"/>
+
+  <circle cx="600" cy="272" r="16" fill="#2F6FB0"/>
+  <path d="M593 272L598 277L607 267" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+</svg>

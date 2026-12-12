@@ -1,0 +1,44 @@
+{
+  "format": 1,
+  "title": {
+    "en": "Mail sticky notes",
+    "zh": "邮件便签墙"
+  },
+  "description": {
+    "en": "A sticky-note wall for mail todos, published from GitHub.",
+    "zh": "把来信变成待办便签墙，由 GitHub 直接分发。"
+  },
+  "plugins": [
+    {
+      "name": "dsh-mail-sticky-notes",
+      "title": {
+        "en": "Mail sticky notes",
+        "zh": "邮件便签墙"
+      },
+      "description": {
+        "en": "Turn incoming mail into a sticky-note wall with manual-edit protection, plus an independent free-form card area.",
+        "zh": "把来信变成带手动编辑保护的便签墙，另有独立的手记卡片区。"
+      },
+      "icon": "icons/mail-sticky-notes.svg",
+      "author": "nk6tnyvw2z-pixel",
+      "homepage": "https://github.com/nk6tnyvw2z-pixel/dsh-mail-sticky-notes#readme",
+      "repository": {
+        "url": "https://github.com/nk6tnyvw2z-pixel/dsh-mail-sticky-notes"
+      },
+      "versions": [
+        {
+          "version": "1.1.0",
+          "publishTimestamp": 1797055325,
+          "source": {
+            "type": "git",
+            "url": "https://github.com/nk6tnyvw2z-pixel/dsh-mail-sticky-notes",
+            "commit": "0000000000000000000000000000000000000000"
+          },
+          "engines": {
+            "dsh": ">=0.2.2-rc.5"
+          }
+        }
+      ]
+    }
+  ]
+}

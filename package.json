@@ -1,0 +1,55 @@
+{
+  "name": "dsh-mail-sticky-notes",
+  "version": "1.1.0",
+  "description": "Turn incoming mail into a sticky-note wall inside DeepSeek Harness, with an independent free-form card area.",
+  "icon": "./icon.svg",
+  "license": "MIT",
+  "author": "nk6tnyvw2z-pixel",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/nk6tnyvw2z-pixel/dsh-mail-sticky-notes.git"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "main": "index.js",
+  "engines": {
+    "dsh": ">=0.2.2-rc.5"
+  },
+  "exports": {
+    ".": "./index.js",
+    "./client": "./client.js",
+    "./cordis.patch.yml": "./cordis.patch.yml",
+    "./locale/*.json": "./locale/*.json",
+    "./icon.svg": "./icon.svg",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "index.js",
+    "client.js",
+    "cordis.patch.yml",
+    "locale/*.json",
+    "docs",
+    "icon.svg",
+    "README.md"
+  ],
+  "scripts": {
+    "build": "node build.mjs",
+    "typecheck": "tsc --noEmit",
+    "test": "node tests/run.mjs"
+  },
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "immediately": true,
+      "inject": ["@deepseek-ai/dsh-client-ui-conversation"]
+    }
+  },
+  "dependencies": {
+    "imapflow": "2.12.2",
+    "mailparser": "3.15.2"
+  }
+}
