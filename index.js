@@ -24305,6 +24305,12 @@ var Store = class {
       this.stripDescriptionTitleDuplicate();
       this.db.exec(`PRAGMA user_version = 5;`);
     }
+    if (version2 < 6) {
+      this.db.exec(`
+        ALTER TABLE email_log ADD COLUMN body TEXT NOT NULL DEFAULT '';
+        PRAGMA user_version = 6;
+      `);
+    }
   }
   /**
    * Migration 4→5: 清理旧便签中「描述开头重复标题」的数据。
@@ -24672,6 +24678,30 @@ var Store = class {
     const row = this.db.prepare(`SELECT * FROM notes WHERE message_id = ? LIMIT 1`).get(id2);
     return row ? rowToNote(row) : void 0;
   }
+  /**
+   * 旧版本同步对「同时带纯文本与 HTML」的邮件只存了纯文本，导致内嵌图表丢失。
+   * 再次拉取到同一封邮件时，用本次取到的 HTML 回填便签正文与邮件动态正文。
+   * 只在原正文不是 HTML 时覆盖，不影响任何用户手动编辑过的字段，因此是安全的。
+   */
+  backfillEmailHtml(messageId, html, meta) {
+    if (!messageId || !html) return false;
+    if (!/<(?:!doctype|html|body|table|img|div|p)\b/i.test(html)) return false;
+    let changed = false;
+    const note = this.findNoteByMessageId(messageId);
+    if (note && !/<(?:!doctype|html|body|table|img|div|p)\b/i.test(note.emailText)) {
+      this.db.prepare(`UPDATE notes SET email_text = ?, rev = rev + 1 WHERE id = ?`).run(html, note.id);
+      this.db.prepare(`UPDATE email_log SET body = ? WHERE note_id = ? AND body NOT LIKE '%<%'`).run(html, note.id);
+      changed = true;
+    }
+    if (meta) {
+      const res = this.db.prepare(
+        `UPDATE email_log SET body = ?
+           WHERE note_id = '' AND subject = ? AND sender = ? AND date = ? AND body NOT LIKE '%<%'`
+      ).run(html, meta.subject, meta.sender, meta.date);
+      if (Number(res.changes) > 0) changed = true;
+    }
+    return changed;
+  }
   insertNote(input) {
     const now = (/* @__PURE__ */ new Date()).toISOString();
     const id2 = (0, import_node_crypto2.randomUUID)();
@@ -24928,8 +24958,8 @@ var Store = class {
   }
   addEmailLog(input) {
     this.db.prepare(
-      `INSERT INTO email_log(subject, sender, date, action, reason, note_id, created_at)
-         VALUES(?, ?, ?, ?, ?, ?, ?)`
+      `INSERT INTO email_log(subject, sender, date, action, reason, note_id, created_at, body)
+         VALUES(?, ?, ?, ?, ?, ?, ?, ?)`
     ).run(
       input.subject,
       input.sender,
@@ -24937,7 +24967,8 @@ var Store = class {
       input.action ? 1 : 0,
       input.reason,
       input.noteId,
-      (/* @__PURE__ */ new Date()).toISOString()
+      (/* @__PURE__ */ new Date()).toISOString(),
+      input.body || ""
     );
   }
   listEmailLog(limit = 60) {
@@ -24956,7 +24987,8 @@ var Store = class {
       action: Number(row.action || 0) === 1,
       reason: String(row.reason || ""),
       noteId: String(row.note_id || ""),
-      createdAt: String(row.created_at || "")
+      createdAt: String(row.created_at || ""),
+      body: String(row.body || "")
     }));
   }
   /**
@@ -25012,7 +25044,7 @@ var Store = class {
   }
   // ---------- board notes（卡片式便签，与邮件便签完全隔离） ----------
   /**
-   * 卡片便签只存在 board_notes 表，邮件导入流程只读写 notes 表，
+   * 备忘录只存在 board_notes 表，邮件导入流程只读写 notes 表，
    * 因此新建的卡片永远不会出现在邮件待办列表中。
    */
   listBoardNotes() {
@@ -49747,6 +49779,13 @@ var MailSync = class {
     const messageId = email.messageId || "";
     const uidKey = email.uidValidity ? `${email.uidValidity}:${email.uid}` : `0:${email.uid}`;
     if (this.store.hasSeenMail(messageId, uidKey)) {
+      if (email.htmlText) {
+        this.store.backfillEmailHtml(messageId, email.htmlText, {
+          subject: email.subject,
+          sender: email.fromName || email.fromAddress,
+          date: email.date
+        });
+      }
       result.skipped += 1;
       return;
     }
@@ -49773,7 +49812,13 @@ var MailSync = class {
         date: email.date,
         action,
         reason,
-        noteId
+        noteId,
+        // 保存真实正文：即使这封邮件被判为「无需处理」，用户也能在详情弹窗里
+        // 亲自查看全文，核对有没有识别漏掉的待办项。
+        // 优先保存 HTML：邮件常同时带纯文本与 HTML 两个版本，纯文本版本只有
+        // 表格文字、没有内嵌图表（base64 图片）。若优先存纯文本，弹窗里的
+        // 「图表」就永远看不到；HTML 缺失时才退回纯文本。
+        body: email.htmlText || email.text || ""
       });
     };
     if (active) {
@@ -49825,7 +49870,8 @@ var MailSync = class {
       title: task.title,
       description: task.description,
       summary: task.summary,
-      emailText: email.text || email.htmlText,
+      // 同上：优先保存 HTML 版本，弹窗才能原样渲染图表/图片；没有 HTML 时用纯文本。
+      emailText: email.htmlText || email.text,
       deadline: task.deadline,
       priority: task.priority
     });
@@ -49953,7 +49999,7 @@ function markdownExport(store2, lang = "zh") {
     active: "## Open notes",
     done: "## Completed",
     todos: "## Own tasks",
-    board: "## Card notes",
+    board: "## Memos",
     status: "- Status",
     priority: "- Priority",
     deadline: "- Due",
@@ -49978,7 +50024,7 @@ function markdownExport(store2, lang = "zh") {
     active: "## \u8FDB\u884C\u4E2D\u7684\u4FBF\u7B7E",
     done: "## \u5DF2\u5B8C\u6210",
     todos: "## \u81EA\u5EFA\u5F85\u529E",
-    board: "## \u5361\u7247\u4FBF\u7B7E",
+    board: "## \u5907\u5FD8\u5F55",
     status: "- \u72B6\u6001",
     priority: "- \u4F18\u5148\u7EA7",
     deadline: "- \u622A\u6B62",
@@ -50386,7 +50432,7 @@ async function handle(req, res, store2, sync, writeToken) {
   if (boardMatch) {
     const id2 = decodeURIComponent(boardMatch[1] || "");
     if (!store2.getBoardNote(id2)) {
-      json(res, 404, { ok: false, error: "\u5361\u7247\u4FBF\u7B7E\u4E0D\u5B58\u5728" });
+      json(res, 404, { ok: false, error: "\u5907\u5FD8\u5F55\u4E0D\u5B58\u5728" });
       return;
     }
     if (method === "PATCH") {

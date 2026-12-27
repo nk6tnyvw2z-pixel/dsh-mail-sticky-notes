@@ -37,9 +37,13 @@ var __publicField = (obj, key, value) => __defNormalProp(obj, typeof key !== "sy
 // src/client/entry.tsx
 var entry_exports = {};
 __export(entry_exports, {
+  App: () => App,
+  BoardNotesApp: () => BoardNotesApp,
   apply: () => apply,
   cssEscape: () => cssEscape,
-  inject: () => inject
+  ensureStyles: () => ensureStyles,
+  inject: () => inject,
+  watchDarkTheme: () => watchDarkTheme
 });
 module.exports = __toCommonJS(entry_exports);
 var React3 = __toESM(require("react"));
@@ -66,7 +70,7 @@ var EN = {
   "\u4FDD\u5B58\u4E2D\u2026": "Saving\u2026",
   "\u7F16\u8F91": "Edit",
   "\u7F16\u8F91\u4FBF\u7B7E": "Edit note",
-  "\u7F16\u8F91\u5361\u7247\u4FBF\u7B7E": "Edit card note",
+  "\u7F16\u8F91\u5907\u5FD8\u5F55": "Edit memo",
   "\u4FBF\u7B7E\u5185\u5BB9": "Note content",
   "\u4FBF\u7B7E\u5185\u5BB9\u4E0D\u80FD\u4E3A\u7A7A": "Note content cannot be empty",
   "\u4FBF\u7B7E\u5899\u52A0\u8F7D\u5931\u8D25": "Failed to load the note wall",
@@ -96,6 +100,18 @@ var EN = {
   "\u5F85\u529E": "To do",
   "\u5F85\u786E\u8BA4\u7684\u65B0\u8FDB\u5C55": "New progress awaiting confirmation",
   "\u5355\u6B21\u4E0A\u9650\uFF08\u5C01\uFF09": "Per-sync limit (emails)",
+  "\u5907\u5FD8\u5F55\u5185\u5BB9": "Memo content",
+  "\u5907\u5FD8\u5F55\u5185\u5BB9\u4E0D\u80FD\u4E3A\u7A7A": "Memo content cannot be empty",
+  "\u5907\u5FD8\u5F55\u989C\u8272": "Memo color",
+  "\u5907\u5FD8\u5F55\u72B6\u6001": "Memo status",
+  "\u5907\u5FD8\u5F55\u89C6\u56FE": "Memo view",
+  "\u65B0\u5EFA\u5907\u5FD8\u5F55": "New memo",
+  "\u6CA1\u6709\u5339\u914D\u7684\u5907\u5FD8\u5F55": "No matching memos",
+  "\u6CA1\u6709\u5F85\u529E\u6216\u8FDB\u884C\u4E2D\u7684\u5907\u5FD8\u5F55": "No open or in-progress memos",
+  "\u5DF2\u5B8C\u6210\u7684\u5907\u5FD8\u5F55\u90FD\u5728\u300C\u5DF2\u5B8C\u6210 \xB7 \u5F52\u6863\u300D\u91CC\u3002": "All done memos are in Done \xB7 Archived.",
+  "\u5F52\u6863\u91CC\u8FD8\u6CA1\u6709\u5DF2\u5B8C\u6210\u7684\u5907\u5FD8\u5F55": "No done memos in the archive yet",
+  "\u628A\u5907\u5FD8\u5F55\u72B6\u6001\u8BBE\u4E3A\u300C\u5DF2\u5B8C\u6210\u300D\u540E\u4F1A\u81EA\u52A8\u6536\u8FDB\u8FD9\u91CC\u3002": "Set a memo status to Done and it will be collected here automatically.",
+  "\u5220\u9664\u5907\u5FD8\u5F55": "Delete memo",
   "\u5F53\u524D\u5904\u4E8E\u79BB\u7EBF\u72B6\u6001\uFF0C\u672C\u5730\u6570\u636E\u4ECD\u53EF\u67E5\u770B\u548C\u7F16\u8F91\uFF1B\u7F51\u7EDC\u6062\u590D\u540E\u4F1A\u81EA\u52A8\u91CD\u8FDE": "Offline \u2014 local data stays viewable and editable; reconnects automatically.",
   "\u5F53\u524D\u5904\u4E8E\u79BB\u7EBF\u72B6\u6001\uFF08\u672C\u5730\u670D\u52A1\u6682\u65F6\u4E0D\u53EF\u8FBE\uFF09\uFF0C\u5386\u53F2\u4FBF\u7B7E\u4ECD\u53EF\u67E5\u770B\u548C\u7F16\u8F91\uFF1B\u6062\u590D\u540E\u4F1A\u81EA\u52A8\u91CD\u8FDE": "Offline (local service unreachable) \u2014 existing notes stay viewable and editable; reconnects automatically.",
   "\u5F53\u524D\u79BB\u7EBF\uFF1A\u5386\u53F2\u4FBF\u7B7E\u4ECD\u53EF\u67E5\u770B\u548C\u7F16\u8F91\u3002\u7F51\u7EDC\u6216\u672C\u5730\u670D\u52A1\u6062\u590D\u540E\u5373\u53EF\u91CD\u65B0\u62C9\u53D6\u90AE\u4EF6\u3002": "Offline: existing notes stay viewable and editable. Pull mail again once the network or local service is back.",
@@ -130,7 +146,7 @@ var EN = {
   "\u89C4\u5219\u6A21\u5F0F": "Rule mode",
   "\u89C4\u5219\u6A21\u5F0F\u6309\u884C\u52A8\u8BCD\uFF08\u8BF7\u3001\u9EBB\u70E6\u3001\u9700\u8981\u3001deadline\u3001\u524D\u5B8C\u6210\u3001\u56DE\u590D\u3001please\u3001ASAP \u7B49\uFF09\u5224\u65AD\u5F85\u529E\uFF0C\u4E0D\u8054\u7F51\u3001\u4E0D\u9700\u8981 Key\u3002": "Rule mode flags tasks by action words (please, need, deadline, reply, ASAP\u2026). It works offline and needs no API key.",
   "\u8FD8\u6CA1\u6709\u989D\u5916\u8D26\u53F7\uFF0C\u5F53\u524D\u53EA\u7528\u4E0A\u65B9\u7684\u4E3B\u8D26\u53F7\u3002": "No extra accounts yet \u2014 only the main account above is used.",
-  "\u8FD8\u6CA1\u6709\u5361\u7247\u4FBF\u7B7E": "No card notes yet",
+  "\u8FD8\u6CA1\u6709\u5907\u5FD8\u5F55": "No memos yet",
   "\u8FD8\u6CA1\u6709\u90AE\u4EF6\u8BB0\u5F55\u3002\u70B9\u51FB\u300C\u62C9\u53D6\u90AE\u4EF6\u300D\u62C9\u53D6\u6700\u8FD1\u7684\u90AE\u4EF6\u3002": 'No mail yet. Click "Pull mail" to fetch recent emails.',
   "\u5FFD\u7565": "Dismiss",
   "\u5FFD\u7565\u6B64\u8FDB\u5C55": "Dismiss this update",
@@ -141,13 +157,13 @@ var EN = {
   "\u622A\u6B62\u65F6\u95F4 {date}\uFF0C\u5DF2\u8FC7\u671F": "Due {date} \u2014 overdue",
   "\u8FDB\u884C\u4E2D": "In progress",
   "\u5C31\u7EEA": "Ready",
-  "\u5361\u7247\u4FBF\u7B7E": "Card notes",
-  "\u5361\u7247\u4FBF\u7B7E\u53EF\u4EE5\u968F\u624B\u8BB0\u5F55\u3001\u9009\u4E2A\u989C\u8272\u3001\u6807\u4E2A\u72B6\u6001\uFF0C\u548C\u90AE\u4EF6\u5F85\u529E\u5206\u5F00\u4FDD\u5B58\u3002": "Card notes are quick scribbles with a color and a status, kept apart from mail tasks.",
-  "\u5361\u7247\u4FBF\u7B7E\u8272\u677F\u4E0E\u72B6\u6001\u5DF2\u6062\u590D\u9ED8\u8BA4": "Card note colors and statuses restored to defaults",
-  "\u5361\u7247\u4FBF\u7B7E\u5DF2\u66F4\u65B0": "Card note updated",
-  "\u5361\u7247\u4FBF\u7B7E\u5DF2\u5220\u9664": "Card note deleted",
-  "\u5361\u7247\u4FBF\u7B7E\u5DF2\u6DFB\u52A0": "Card note added",
-  "\u5361\u7247\u4FBF\u7B7E\u4E0E\u90AE\u4EF6\u5F85\u529E\u5206\u5F00\u4FDD\u5B58\uFF0C\u4E92\u4E0D\u5F71\u54CD": "Card notes and mail tasks are stored separately and never affect each other",
+  "\u5907\u5FD8\u5F55": "Memos",
+  "\u5907\u5FD8\u5F55\u53EF\u4EE5\u968F\u624B\u8BB0\u5F55\u3001\u9009\u4E2A\u989C\u8272\u3001\u6807\u4E2A\u72B6\u6001\uFF0C\u548C\u90AE\u4EF6\u5F85\u529E\u5206\u5F00\u4FDD\u5B58\u3002": "Memos are quick scribbles with a color and a status, kept apart from mail tasks.",
+  "\u5907\u5FD8\u5F55\u8272\u677F\u4E0E\u72B6\u6001\u5DF2\u6062\u590D\u9ED8\u8BA4": "Memo colors and statuses restored to defaults",
+  "\u5907\u5FD8\u5F55\u5DF2\u66F4\u65B0": "Memo updated",
+  "\u5907\u5FD8\u5F55\u5DF2\u5220\u9664": "Memo deleted",
+  "\u5907\u5FD8\u5F55\u5DF2\u6DFB\u52A0": "Memo added",
+  "\u5907\u5FD8\u5F55\u4E0E\u90AE\u4EF6\u5F85\u529E\u5206\u5F00\u4FDD\u5B58\uFF0C\u4E92\u4E0D\u5F71\u54CD": "Memos and mail tasks are stored separately and never affect each other",
   "\u5F00\u542F\u540E\u6309\u95F4\u9694\u81EA\u52A8\u62C9\u53D6\u90AE\u4EF6\uFF08\u9ED8\u8BA4\u5173\u95ED\uFF0C\u53EF\u968F\u65F6\u624B\u52A8\u62C9\u53D6\uFF09": "Pull mail automatically at the interval below (off by default; you can always pull manually)",
   "\u5F00\u59CB": "Get started",
   "\u62C9\u53D6\u8303\u56F4\uFF08\u5929\uFF09": "Lookback window (days)",
@@ -186,6 +202,12 @@ var EN = {
   "\u8BF7\u586B\u5199 IMAP \u670D\u52A1\u5668\uFF0C\u4F8B\u5982 imap.qq.com": "Enter the IMAP server, e.g. imap.qq.com",
   "\u8BF7\u586B\u5199\u90AE\u7BB1\u5730\u5740": "Enter the email address",
   "\u8BF7\u586B\u5199\u90AE\u7BB1\u5730\u5740\u3001IMAP \u670D\u52A1\u5668\u548C\u5BC6\u7801": "Enter the email address, IMAP server and password",
+  "\u5927\u6A21\u578B\u8BC6\u522B": "LLM detection",
+  "\u5171 {n} \u5F20\u5361\u7247": "{n} cards",
+  "\u70B9\u51FB\u7F16\u8F91": "Click to edit",
+  "\u6B63\u5728\u52A0\u8F7D\u5907\u5FD8\u5F55\u2026": "Loading notes\u2026",
+  "\u5907\u5FD8\u5F55\u52A0\u8F7D\u5931\u8D25": "Failed to load notes",
+  "\u89C4\u5219\u6A21\u5F0F\uFF08\u964D\u7EA7\uFF09": "Rule mode (fallback)",
   "\u8BF7\u5148\u914D\u7F6E\u90AE\u7BB1": "Set up a mailbox first",
   "\u53D6\u6D88": "Cancel",
   "\u53BB\u8BBE\u7F6E": "Open settings",
@@ -198,7 +220,7 @@ var EN = {
   "\u8272\u677F\u88AB\u914D\u7F6E\u6E05\u7A7A\uFF0C\u989C\u8272\u5DF2\u9501\u5B9A\u4E3A\u9ED8\u8BA4\u9996\u8272\u3002": "The palette is empty in config, so colors are locked to the default first color.",
   "\u5220\u9664": "Delete",
   "\u5220\u9664\u4FBF\u7B7E": "Delete note",
-  "\u5220\u9664\u5361\u7247\u4FBF\u7B7E\uFF1F": "Delete this card note?",
+  "\u5220\u9664\u5907\u5FD8\u5F55\uFF1F": "Delete this memo?",
   "\u5220\u9664\u90AE\u4EF6\u8BB0\u5F55\uFF1A{subject}": "Delete mail record: {subject}",
   "\u5220\u9664\u8FD9\u5F20\u4FBF\u7B7E\uFF1F": "Delete this note?",
   "\u4E0A\u6B21\u540C\u6B65 {time}": "Last sync {time}",
@@ -220,7 +242,7 @@ var EN = {
   "\u6536\u5230\u7684\u90AE\u4EF6": "Received mail",
   "\u6536\u5230\u65F6\u95F4": "Received",
   "\u641C\u7D22\u4FBF\u7B7E": "Search notes",
-  "\u641C\u7D22\u5361\u7247\u4FBF\u7B7E": "Search card notes",
+  "\u641C\u7D22\u5907\u5FD8\u5F55": "Search memos",
   "\u968F\u624B\u8BB0\u70B9\u4EC0\u4E48\u2026": "Jot something down\u2026",
   "\u6DFB\u52A0\u8D26\u53F7": "Add account",
   "\u586B\u5B8C\u70B9\u8FD9\u91CC\u4FDD\u5B58": "Fill in the fields, then save here",
@@ -237,7 +259,6 @@ var EN = {
   "\u6821\u9A8C\u8BC1\u4E66\uFF08\u81EA\u7B7E\u540D\u8BC1\u4E66\u53EF\u53D6\u6D88\uFF0C\u4E0D\u63A8\u8350\uFF09": "Verify certificate (turn off only for self-signed certificates; not recommended)",
   "\u65B0\u5F85\u529E\u65F6\u5F39\u684C\u9762\u901A\u77E5": "Desktop notification for new notes",
   "\u65B0\u5EFA\u4FBF\u7B7E": "New note",
-  "\u65B0\u5EFA\u5361\u7247\u4FBF\u7B7E": "New card note",
   "\u65B0\u589E {n} \u6761\u90AE\u4EF6\u5F85\u529E": "{n} new mail tasks",
   "\u4FEE\u6539\u540E\u7ACB\u5373\u751F\u6548\uFF1B\u672C\u63D2\u4EF6\u4E0D\u4FDD\u5B58\u90AE\u7BB1\u5BC6\u7801\u6216 API Key\u3002": "Takes effect immediately; this plugin stores no mailbox password or API key.",
   "\u4FEE\u6539\u72B6\u6001": "Change status",
@@ -329,7 +350,26 @@ var EN = {
   "IMAP \u670D\u52A1\u5668": "IMAP server",
   "\u8BF7\u6C42\u5931\u8D25\uFF08HTTP {status}\uFF09": "Request failed (HTTP {status})",
   "\u540C\u6B65\u672A\u5B8C\u6210\uFF0C\u8BF7\u7A0D\u540E\u91CD\u8BD5": "Sync did not finish \u2014 please try again shortly",
-  "\u4E2D\u6587": "ZH"
+  "\u4E2D\u6587": "ZH",
+  "\u622A\u6B62\u65F6\u95F4": "Due date",
+  "\u5F53\u524D\u8BC6\u522B\u65B9\u5F0F\uFF1A{mode}\u3002": "Detection mode: {mode}.",
+  "\u6570\u636E\u4ECD\u4FDD\u5B58\u5728\u672C\u673A\uFF0C\u6CA1\u6709\u4E22\u5931\u3002\u9519\u8BEF\u4FE1\u606F\uFF1A{error}": "Your data is still saved locally and was not lost. Error: {error}",
+  "\u5DF2\u9009 {count} \u5F20": "{count} selected",
+  "\u67E5\u770B\u90AE\u4EF6\u5168\u6587\uFF08\u5DF2\u8BC6\u522B\uFF0C\u6838\u5BF9\u4FBF\u7B7E\u5185\u5BB9\uFF09": "View full email (already parsed; double-check the note)",
+  "\u67E5\u770B\u90AE\u4EF6\u5168\u6587\uFF08\u6838\u5BF9\u662F\u5426\u6709\u6F0F\u6389\u7684\u5F85\u529E\uFF09": "View full email (check for missed action items)",
+  "\u90AE\u4EF6\u6B63\u6587": "Email body",
+  "\u8FD9\u662F\u4E00\u5C01\u5BCC\u6587\u672C\u90AE\u4EF6\uFF08\u53EF\u80FD\u5305\u542B\u56FE\u7247\u6216\u56FE\u8868\uFF09\uFF0C\u5DF2\u6298\u53E0\uFF0C\u70B9\u51FB\u300C\u663E\u793A\u5168\u6587\u300D\u67E5\u770B\u5B8C\u6574\u5185\u5BB9\u3002": 'This is a rich-text email (it may contain images or charts). It is collapsed \u2014 click "Show full text" to view it in full.',
+  "\u6536\u8D77": "Show less",
+  "\u663E\u793A\u5168\u6587": "Show full text",
+  "\u5168\u6587": "Full text",
+  "\u5F85\u529E / \u8FDB\u884C\u4E2D\uFF08{n}\uFF09": "Open / In progress ({n})",
+  "\u5DF2\u5B8C\u6210 \xB7 \u5F52\u6863\uFF08{n}\uFF09": "Done \xB7 Archived ({n})",
+  "\u6CA1\u6709\u5F85\u529E\u6216\u8FDB\u884C\u4E2D\u7684\u4FBF\u7B7E": "No open or in-progress notes",
+  "\u5DF2\u5B8C\u6210\u7684\u4FBF\u7B7E\u90FD\u5728\u300C\u5DF2\u5B8C\u6210 \xB7 \u5F52\u6863\u300D\u91CC\u3002": "All done notes are in Done \xB7 Archived.",
+  "\u67E5\u770B\u5F52\u6863\uFF08{n}\uFF09": "View archive ({n})",
+  "\u5F52\u6863\u91CC\u8FD8\u6CA1\u6709\u5DF2\u5B8C\u6210\u7684\u4FBF\u7B7E": "No done notes in the archive yet",
+  "\u628A\u4FBF\u7B7E\u72B6\u6001\u8BBE\u4E3A\u300C\u5DF2\u5B8C\u6210\u300D\u540E\u4F1A\u81EA\u52A8\u6536\u8FDB\u8FD9\u91CC\u3002": "Set a note status to Done and it will be collected here automatically.",
+  "\u67E5\u770B\u5F85\u529E / \u8FDB\u884C\u4E2D\uFF08{n}\uFF09": "View open / in progress ({n})"
 };
 
 // src/client/i18n-server.ts
@@ -361,7 +401,7 @@ var SERVER_EN = {
   "\u4F18\u5148\u7EA7\u65E0\u6548": "Invalid priority",
   "\u72B6\u6001\u65E0\u6548": "Invalid status",
   "\u4FBF\u7B7E\u4E0D\u5B58\u5728": "Note not found",
-  "\u5361\u7247\u4FBF\u7B7E\u4E0D\u5B58\u5728": "Card note not found",
+  "\u5907\u5FD8\u5F55\u4E0D\u5B58\u5728": "Memo not found",
   "\u4FBF\u7B7E\u5185\u5BB9\u4E0D\u80FD\u4E3A\u7A7A": "Note content cannot be empty",
   "\u6807\u9898\u4E0D\u80FD\u4E3A\u7A7A": "Title cannot be empty",
   "\u5F85\u529E\u9879\u4E0D\u5B58\u5728": "Task not found",
@@ -389,15 +429,22 @@ function translateServer(message, lang) {
 }
 
 // src/client/i18n.ts
-var STORAGE_KEY = "msn:lang";
 var current = readInitial();
 var listeners = /* @__PURE__ */ new Set();
+var bound = null;
+var disposeBinding = null;
 function readInitial() {
   try {
-    return localStorage.getItem(STORAGE_KEY) === "en" ? "en" : "zh";
+    const docLang = typeof document !== "undefined" ? document.documentElement?.lang || "" : "";
+    const navLang = typeof navigator !== "undefined" ? navigator.languages?.[0] || navigator.language || "" : "";
+    const raw = docLang || navLang;
+    return /^zh/i.test(raw) ? "zh" : "en";
   } catch {
-    return "zh";
+    return "en";
   }
+}
+function mapLocale(active) {
+  return active && /^zh/i.test(active) ? "zh" : "en";
 }
 function subscribeLang(listener) {
   listeners.add(listener);
@@ -408,19 +455,49 @@ function subscribeLang(listener) {
 function getLang() {
   return current;
 }
-function setLang(lang) {
-  if (lang === current) return;
-  current = lang;
-  try {
-    localStorage.setItem(STORAGE_KEY, lang);
-  } catch {
-  }
+function notify() {
   for (const listener of listeners) listener();
 }
+function bindLocale(locale2) {
+  if (!locale2 || typeof locale2.register !== "function" || typeof locale2.bind !== "function") {
+    return () => {
+    };
+  }
+  if (disposeBinding) return disposeBinding;
+  const ns = "mail-sticky-notes";
+  const zhDict = {};
+  for (const key of Object.keys(EN)) zhDict[key] = key;
+  const t = locale2.bind(ns);
+  bound = t;
+  const sync = () => {
+    const snapshot = typeof locale2.getSnapshot === "function" ? locale2.getSnapshot() : null;
+    const next = mapLocale(snapshot?.active);
+    if (next !== current) {
+      current = next;
+    }
+    notify();
+  };
+  const unsub = typeof locale2.subscribe === "function" ? locale2.subscribe(sync) : null;
+  let unregister = null;
+  try {
+    unregister = locale2.register(ns, { zh: zhDict, en: EN });
+  } catch {
+  }
+  sync();
+  disposeBinding = () => {
+    if (typeof unsub === "function") unsub();
+    if (typeof unregister === "function") unregister();
+    bound = null;
+    disposeBinding = null;
+  };
+  return disposeBinding;
+}
 function tr(zh) {
+  if (bound) return bound(zh);
   return current === "en" ? EN[zh] ?? zh : zh;
 }
 function tf(template, vars) {
+  if (bound) return bound(template, vars);
   const raw = current === "en" ? EN[template] ?? template : template;
   return raw.replace(/\{(\w+)\}/g, (match, key) => {
     const value = vars[key];
@@ -691,9 +768,6 @@ function ExpandIcon({ size = 15, className }) {
 function TrashIcon({ size = 15, className }) {
   return /* @__PURE__ */ React.createElement("svg", { ...svgProps(size), className }, /* @__PURE__ */ React.createElement("path", { d: "M4 7h16M9 7V4h6v3M7 7l1 13h8l1-13M10 11v5M14 11v5" }));
 }
-function EditIcon({ size = 13, className }) {
-  return /* @__PURE__ */ React.createElement("svg", { ...svgProps(size), className }, /* @__PURE__ */ React.createElement("path", { d: "M4 20h4l11-11a2.1 2.1 0 0 0-3-3L5 17v3ZM14 6l3 3" }));
-}
 function AlertIcon({ size = 16, className }) {
   return /* @__PURE__ */ React.createElement("svg", { ...svgProps(size), className }, /* @__PURE__ */ React.createElement("path", { d: "M12 3 2.8 20h18.4L12 3Z" }), /* @__PURE__ */ React.createElement("path", { d: "M12 9v5M12 17h.01" }));
 }
@@ -821,25 +895,104 @@ function useDialogBehavior(onClose) {
   }, []);
   return ref;
 }
+function looksLikeHtml(text) {
+  const head = text.slice(0, 4e3);
+  return /^\s*(?:<!doctype\s+html|<html\b|<body\b|<table\b|<style\b|<meta\b)/i.test(head) || /<(?:html|body|table|img)\b/i.test(head);
+}
+function buildMailDoc(html) {
+  const responsive = `<style>
+    img { max-width: 100% !important; height: auto !important; }
+    table { max-width: 100% !important; }
+    html, body { overflow-x: auto; }
+  </style>`;
+  if (/<\/head>/i.test(html)) return html.replace(/<\/head>/i, `${responsive}</head>`);
+  return html + responsive;
+}
+function HtmlMailFrame({ html }) {
+  const frameRef = (0, import_react.useRef)(null);
+  const [height, setHeight] = (0, import_react.useState)(360);
+  const srcDoc = (0, import_react.useMemo)(() => buildMailDoc(html), [html]);
+  const measure = () => {
+    try {
+      const doc = frameRef.current?.contentDocument;
+      if (!doc) return;
+      const next = Math.max(doc.documentElement?.scrollHeight || 0, doc.body?.scrollHeight || 0);
+      if (next > 0) setHeight(Math.min(Math.max(next, 220), 4e3));
+    } catch {
+    }
+  };
+  (0, import_react.useEffect)(() => {
+    measure();
+  }, [srcDoc]);
+  return /* @__PURE__ */ React2.createElement(
+    "iframe",
+    {
+      ref: frameRef,
+      className: "msn-mail-frame",
+      title: tr("\u90AE\u4EF6\u6B63\u6587"),
+      sandbox: "allow-same-origin",
+      srcDoc,
+      style: { height },
+      onLoad: () => {
+        measure();
+        window.setTimeout(measure, 300);
+      }
+    }
+  );
+}
+function MailBody({
+  body,
+  fallback,
+  expanded
+}) {
+  const text = (body || fallback || "").trim();
+  if (!text) {
+    return /* @__PURE__ */ React2.createElement("div", { className: "msn-mail-detail msn-mail-empty" }, tr("\uFF08\u6CA1\u6709\u53EF\u663E\u793A\u7684\u6B63\u6587\uFF09"));
+  }
+  const isHtml = looksLikeHtml(text);
+  if (!expanded) {
+    if (isHtml) {
+      return /* @__PURE__ */ React2.createElement("div", { className: "msn-mail-preview" }, tr("\u8FD9\u662F\u4E00\u5C01\u5BCC\u6587\u672C\u90AE\u4EF6\uFF08\u53EF\u80FD\u5305\u542B\u56FE\u7247\u6216\u56FE\u8868\uFF09\uFF0C\u5DF2\u6298\u53E0\uFF0C\u70B9\u51FB\u300C\u663E\u793A\u5168\u6587\u300D\u67E5\u770B\u5B8C\u6574\u5185\u5BB9\u3002"));
+    }
+    const preview = text.length > 320 ? `${text.slice(0, 320).trimEnd()}\u2026` : text;
+    return /* @__PURE__ */ React2.createElement("div", { className: "msn-mail-preview msn-mail-preview-text" }, preview);
+  }
+  if (isHtml) return /* @__PURE__ */ React2.createElement(HtmlMailFrame, { html: text });
+  return /* @__PURE__ */ React2.createElement("div", { className: "msn-mail-detail" }, text);
+}
 function MailDetailDialog({
   note,
   onClose,
   onToast
 }) {
   const dialogRef = useDialogBehavior(onClose);
+  const [expanded, setExpanded] = (0, import_react.useState)(false);
   const desc = visibleDescription(note);
   const body = (note.emailText || "").trim();
+  const fallbackBody = note.summary && note.summary !== desc ? note.summary : "";
+  const hasBody = Boolean(body || fallbackBody);
   const showDesc = Boolean(desc) && !(body && (body === desc || body.includes(desc)));
   return /* @__PURE__ */ React2.createElement("div", { className: "msn-overlay", onMouseDown: (event) => {
     if (event.target === event.currentTarget) onClose();
-  } }, /* @__PURE__ */ React2.createElement("div", { ref: dialogRef, tabIndex: -1, className: "msn-dialog wide", role: "dialog", "aria-modal": "true", "aria-label": tr("\u4FBF\u7B7E\u4E0E\u90AE\u4EF6\u5168\u6587") }, /* @__PURE__ */ React2.createElement("div", { className: "msn-dialog-head" }, /* @__PURE__ */ React2.createElement("span", { className: "msn-brand-mark", style: { width: 34, height: 34 } }, /* @__PURE__ */ React2.createElement(MailIcon, { size: 18 })), /* @__PURE__ */ React2.createElement("div", { className: "msn-dialog-head-text" }, /* @__PURE__ */ React2.createElement("div", { className: "msn-dialog-title" }, note.title || note.emailSubject || tr("\u90AE\u4EF6\u6761\u76EE")), /* @__PURE__ */ React2.createElement("div", { className: "msn-dialog-sub" }, tr("\u4FBF\u7B7E\u4E0E\u90AE\u4EF6\u5168\u6587 \xB7 \u5728 DSH \u5185\u67E5\u770B \xB7 \u53EA\u8BFB"))), /* @__PURE__ */ React2.createElement("button", { type: "button", className: "msn-btn ghost small icon", onClick: onClose, "aria-label": tr("\u5173\u95ED\u8BE6\u60C5") }, /* @__PURE__ */ React2.createElement(CloseIcon, { size: 14 }))), /* @__PURE__ */ React2.createElement("div", { className: "msn-dialog-body" }, /* @__PURE__ */ React2.createElement("div", { className: "msn-detail-section" }, /* @__PURE__ */ React2.createElement("div", { className: "msn-detail-section-title" }, tr("\u4FBF\u7B7E\u5185\u5BB9")), /* @__PURE__ */ React2.createElement("div", { className: "msn-detail-meta" }, /* @__PURE__ */ React2.createElement("span", null, tr("\u72B6\u6001")), /* @__PURE__ */ React2.createElement("b", null, statusLabel(note.status)), /* @__PURE__ */ React2.createElement("span", null, tr("\u4F18\u5148\u7EA7")), /* @__PURE__ */ React2.createElement("b", null, priorityLabel(note.priority)), /* @__PURE__ */ React2.createElement("span", null, tr("\u53D1\u4EF6\u4EBA")), /* @__PURE__ */ React2.createElement("b", null, note.emailFromName ? `${note.emailFromName} <${note.emailFrom}>` : note.emailFrom || tr("\u672A\u77E5")), /* @__PURE__ */ React2.createElement("span", null, tr("\u90AE\u4EF6\u4E3B\u9898")), /* @__PURE__ */ React2.createElement("b", null, note.emailSubject || "\u2014"), /* @__PURE__ */ React2.createElement("span", null, tr("\u6536\u5230\u65F6\u95F4")), /* @__PURE__ */ React2.createElement("b", null, formatDateTime(note.emailDate)), note.deadline ? /* @__PURE__ */ React2.createElement(React2.Fragment, null, /* @__PURE__ */ React2.createElement("span", null, tr("\u622A\u6B62")), /* @__PURE__ */ React2.createElement("b", null, note.deadline)) : null, note.messageId ? /* @__PURE__ */ React2.createElement(React2.Fragment, null, /* @__PURE__ */ React2.createElement("span", null, "Message-ID"), /* @__PURE__ */ React2.createElement("b", null, note.messageId)) : null), /* @__PURE__ */ React2.createElement("div", { className: "msn-detail-block" }, /* @__PURE__ */ React2.createElement("span", { className: "msn-detail-block-label" }, tr("\u6211\u8981\u505A\u7684\u4E8B")), /* @__PURE__ */ React2.createElement("div", { className: "msn-detail-block-text" }, note.title || "\u2014")), showDesc ? /* @__PURE__ */ React2.createElement("div", { className: "msn-detail-block" }, /* @__PURE__ */ React2.createElement("span", { className: "msn-detail-block-label" }, tr("\u90AE\u4EF6\u5185\u5BB9\u603B\u7ED3")), /* @__PURE__ */ React2.createElement("div", { className: "msn-detail-block-text" }, desc)) : null, note.latestProgress ? /* @__PURE__ */ React2.createElement("div", { className: "msn-detail-block" }, /* @__PURE__ */ React2.createElement("span", { className: "msn-detail-block-label" }, tf("\u6700\u65B0\u8FDB\u5C55\uFF08{time}\uFF09", { time: formatDateTime(note.latestUpdateAt) })), /* @__PURE__ */ React2.createElement("div", { className: "msn-detail-block-text" }, note.latestProgress)) : null), /* @__PURE__ */ React2.createElement("div", { className: "msn-detail-section" }, /* @__PURE__ */ React2.createElement("div", { className: "msn-detail-section-title" }, tr("\u90AE\u4EF6\u5168\u6587")), /* @__PURE__ */ React2.createElement("div", { className: "msn-mail-detail" }, body || (note.summary && note.summary !== desc ? note.summary : "") || tr("\uFF08\u6CA1\u6709\u53EF\u663E\u793A\u7684\u6B63\u6587\uFF09")))), /* @__PURE__ */ React2.createElement("div", { className: "msn-dialog-foot" }, /* @__PURE__ */ React2.createElement(
+  } }, /* @__PURE__ */ React2.createElement("div", { ref: dialogRef, tabIndex: -1, className: "msn-dialog wide", role: "dialog", "aria-modal": "true", "aria-label": tr("\u4FBF\u7B7E\u4E0E\u90AE\u4EF6\u5168\u6587") }, /* @__PURE__ */ React2.createElement("div", { className: "msn-dialog-head" }, /* @__PURE__ */ React2.createElement("span", { className: "msn-brand-mark", style: { width: 34, height: 34 } }, /* @__PURE__ */ React2.createElement(MailIcon, { size: 18 })), /* @__PURE__ */ React2.createElement("div", { className: "msn-dialog-head-text" }, /* @__PURE__ */ React2.createElement("div", { className: "msn-dialog-title" }, note.title || note.emailSubject || tr("\u90AE\u4EF6\u6761\u76EE")), /* @__PURE__ */ React2.createElement("div", { className: "msn-dialog-sub" }, tr("\u4FBF\u7B7E\u4E0E\u90AE\u4EF6\u5168\u6587 \xB7 \u5728 DSH \u5185\u67E5\u770B \xB7 \u53EA\u8BFB"))), hasBody ? /* @__PURE__ */ React2.createElement(
+    "button",
+    {
+      type: "button",
+      className: "msn-btn small msn-detail-toggle",
+      "aria-expanded": expanded,
+      onClick: () => setExpanded((value) => !value)
+    },
+    expanded ? tr("\u6536\u8D77") : tr("\u663E\u793A\u5168\u6587")
+  ) : null, /* @__PURE__ */ React2.createElement("button", { type: "button", className: "msn-btn ghost small icon", onClick: onClose, "aria-label": tr("\u5173\u95ED\u8BE6\u60C5") }, /* @__PURE__ */ React2.createElement(CloseIcon, { size: 14 }))), /* @__PURE__ */ React2.createElement("div", { className: "msn-dialog-body" }, /* @__PURE__ */ React2.createElement("div", { className: "msn-detail-section" }, /* @__PURE__ */ React2.createElement("div", { className: "msn-detail-section-title" }, tr("\u4FBF\u7B7E\u5185\u5BB9")), /* @__PURE__ */ React2.createElement("div", { className: "msn-detail-meta" }, /* @__PURE__ */ React2.createElement("span", null, tr("\u72B6\u6001")), /* @__PURE__ */ React2.createElement("b", null, statusLabel(note.status)), /* @__PURE__ */ React2.createElement("span", null, tr("\u4F18\u5148\u7EA7")), /* @__PURE__ */ React2.createElement("b", null, priorityLabel(note.priority)), /* @__PURE__ */ React2.createElement("span", null, tr("\u53D1\u4EF6\u4EBA")), /* @__PURE__ */ React2.createElement("b", null, note.emailFromName ? `${note.emailFromName} <${note.emailFrom}>` : note.emailFrom || tr("\u672A\u77E5")), /* @__PURE__ */ React2.createElement("span", null, tr("\u90AE\u4EF6\u4E3B\u9898")), /* @__PURE__ */ React2.createElement("b", null, note.emailSubject || "\u2014"), /* @__PURE__ */ React2.createElement("span", null, tr("\u6536\u5230\u65F6\u95F4")), /* @__PURE__ */ React2.createElement("b", null, formatDateTime(note.emailDate)), note.deadline ? /* @__PURE__ */ React2.createElement(React2.Fragment, null, /* @__PURE__ */ React2.createElement("span", null, tr("\u622A\u6B62")), /* @__PURE__ */ React2.createElement("b", null, note.deadline)) : null, note.messageId ? /* @__PURE__ */ React2.createElement(React2.Fragment, null, /* @__PURE__ */ React2.createElement("span", null, "Message-ID"), /* @__PURE__ */ React2.createElement("b", null, note.messageId)) : null), /* @__PURE__ */ React2.createElement("div", { className: "msn-detail-block" }, /* @__PURE__ */ React2.createElement("span", { className: "msn-detail-block-label" }, tr("\u6211\u8981\u505A\u7684\u4E8B")), /* @__PURE__ */ React2.createElement("div", { className: "msn-detail-block-text" }, note.title || "\u2014")), showDesc ? /* @__PURE__ */ React2.createElement("div", { className: "msn-detail-block" }, /* @__PURE__ */ React2.createElement("span", { className: "msn-detail-block-label" }, tr("\u90AE\u4EF6\u5185\u5BB9\u603B\u7ED3")), /* @__PURE__ */ React2.createElement("div", { className: "msn-detail-block-text" }, desc)) : null, note.latestProgress ? /* @__PURE__ */ React2.createElement("div", { className: "msn-detail-block" }, /* @__PURE__ */ React2.createElement("span", { className: "msn-detail-block-label" }, tf("\u6700\u65B0\u8FDB\u5C55\uFF08{time}\uFF09", { time: formatDateTime(note.latestUpdateAt) })), /* @__PURE__ */ React2.createElement("div", { className: "msn-detail-block-text" }, note.latestProgress)) : null), /* @__PURE__ */ React2.createElement("div", { className: "msn-detail-section" }, /* @__PURE__ */ React2.createElement("div", { className: "msn-detail-section-title" }, tr("\u90AE\u4EF6\u5168\u6587")), /* @__PURE__ */ React2.createElement(MailBody, { body, fallback: fallbackBody, expanded }))), /* @__PURE__ */ React2.createElement("div", { className: "msn-dialog-foot" }, /* @__PURE__ */ React2.createElement(
     "button",
     {
       type: "button",
       className: "msn-btn small",
       onClick: async () => {
         try {
-          await navigator.clipboard.writeText(note.emailText || note.summary || "");
+          const raw = note.emailText || note.summary || "";
+          const plain = looksLikeHtml(raw) ? new DOMParser().parseFromString(raw, "text/html").body.textContent || raw : raw;
+          await navigator.clipboard.writeText(plain);
           onToast(tr("\u90AE\u4EF6\u6B63\u6587\u5DF2\u590D\u5236"));
         } catch {
           onToast(tr("\u590D\u5236\u5931\u8D25\uFF0C\u8BF7\u624B\u52A8\u9009\u62E9\u6587\u672C"), "error");
@@ -896,16 +1049,16 @@ var CSS = String.raw`
   border-bottom: 1px solid var(--msn-line);
   background: var(--msn-bg);
 }
-.msn-brand { display: flex; align-items: center; gap: 9px; min-width: 0; }
+.msn-brand { display: flex; align-items: center; gap: 9px; min-width: 0; flex: 0 1 auto; overflow: hidden; }
 .msn-brand-mark {
   display: inline-flex; align-items: center; justify-content: center;
   width: 30px; height: 30px; border-radius: 9px;
   background: var(--msn-accent-soft); color: var(--msn-accent);
   flex: 0 0 auto;
 }
-.msn-brand-text { min-width: 0; }
+.msn-brand-text { min-width: 0; overflow: hidden; }
 .msn-brand-title { font-size: 14px; font-weight: 650; letter-spacing: .01em; white-space: nowrap; }
-.msn-brand-sub { display: flex; align-items: center; gap: 6px; color: var(--msn-muted); font-size: 11px; white-space: nowrap; }
+.msn-brand-sub { display: flex; align-items: center; gap: 6px; color: var(--msn-muted); font-size: 11px; white-space: nowrap; min-width: 0; overflow: hidden; }
 .msn-topbar-spacer { flex: 1 1 auto; }
 .msn-toolbar { display: flex; align-items: center; gap: 6px; }
 
@@ -942,14 +1095,17 @@ var CSS = String.raw`
   display: inline-flex; align-items: center; gap: 4px;
   height: 21px; padding: 0 7px; border-radius: 6px;
   border: 1px solid var(--msn-line); color: var(--msn-muted); font-size: 11px;
+  white-space: nowrap; min-width: 0; flex: 0 1 auto; overflow: hidden;
 }
+.msn-mode-chip-text { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .msn-mode-chip.rule { color: #8a5a10; border-color: rgba(183, 121, 31, .35); background: rgba(183, 121, 31, .10); }
 .msn-mode-chip.ai { color: #2f4bbd; border-color: var(--msn-accent-soft); background: var(--msn-accent-soft); }
 
 .msn-body { flex: 1 1 auto; display: flex; min-height: 0; overflow: hidden; }
 
+/* 展开态的邮件动态栏是原来的两倍宽，方便看全较长的邮件主题和识别原因。 */
 .msn-left {
-  flex: 0 0 318px; width: 318px; min-width: 0;
+  flex: 0 0 636px; width: 636px; min-width: 0;
   display: flex; flex-direction: column;
   border-right: 1px solid var(--msn-line);
   background: var(--dsw-specific-sidebar-fill, var(--msn-panel));
@@ -1001,7 +1157,7 @@ var CSS = String.raw`
 .msn-log-item:hover { background: var(--msn-card); border-color: var(--msn-line-soft); }
 .msn-log-main {
   display: block; width: 100%; min-width: 0; text-align: left;
-  padding: 6px 24px 6px 8px; border: 0; background: var(--msn-bg);
+  padding: 6px 46px 6px 8px; border: 0; background: var(--msn-bg);
 }
 .msn-log-main:hover { background: var(--msn-card); }
 .msn-log-top { display: flex; align-items: center; gap: 6px; min-width: 0; }
@@ -1013,14 +1169,28 @@ var CSS = String.raw`
 .msn-log-meta { display: flex; gap: 5px; color: var(--msn-faint); font-size: 10.5px; margin-top: 2px; overflow: hidden; white-space: nowrap; }
 .msn-log-meta span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .msn-log-meta .msn-log-reason-inline { flex: 1 1 auto; min-width: 0; color: var(--msn-muted); }
+/* 「全文」入口悬浮在右上角，紧挨删除按钮左侧：默认隐藏，整条 hover / 键盘聚焦时才出现。 */
+.msn-log-full {
+  position: absolute; top: 4px; right: 28px;
+  height: 22px; padding: 0 6px; border-radius: 4px;
+  font-size: 10px; line-height: 20px; color: var(--msn-muted);
+  background: var(--msn-panel-2); border: 1px solid var(--msn-line-soft);
+  opacity: 0; pointer-events: none; transition: opacity .12s ease;
+}
 /* 删除按钮悬浮在右上角：默认隐藏，整条 hover / 键盘聚焦时才出现，不占用任何行空间。 */
 .msn-log-delete {
   position: absolute; top: 4px; right: 4px;
   width: 22px; height: 22px; padding: 0;
   opacity: 0; pointer-events: none; transition: opacity .12s ease;
 }
+.msn-log-item:hover .msn-log-full,
+.msn-log-full:focus-visible,
 .msn-log-item:hover .msn-log-delete,
 .msn-log-delete:focus-visible { opacity: 1; pointer-events: auto; }
+.msn-log-full:hover { color: var(--msn-text); border-color: var(--msn-line); }
+/* 「已识别」邮件的全文按钮用与绿色「已识别」标签一致的强调色，两种状态一眼可分。 */
+.msn-log-full.action { color: #1f6b43; background: rgba(47, 133, 90, .12); border-color: transparent; }
+.msn-log-full.action:hover { background: rgba(47, 133, 90, .2); color: #165534; }
 .msn-log-delete:hover { color: var(--msn-danger); }
 /* hover 时把右上角的状态标签让位给删除按钮，避免重叠。 */
 .msn-log-item:hover .msn-log-tag,
@@ -1078,7 +1248,17 @@ var CSS = String.raw`
 .msn-banner.error { color: var(--msn-danger); background: rgba(214, 69, 69, .05); }
 
 .msn-notes-main { flex: 1 1 auto; min-height: 0; overflow-y: auto; overflow-x: hidden; overscroll-behavior: contain; padding: 14px; }
-.msn-grid { display: grid; gap: 12px; align-items: start; }
+.msn-grid {
+  display: grid; gap: 12px; align-items: start;
+  /* 主区会随左右栏伸缩，宽度不足时自动降列，避免卡片被挤成细条。 */
+  grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr));
+}
+/* 备忘录：错落排列（按列数自适应，卡片高度不同也能错开）；只用在新板砖布局，不影响邮件便签的 .msn-grid。 */
+.msn-board-masonry { column-gap: 12px; }
+.msn-board-masonry .msn-board-card {
+  display: flex; width: 100%; box-sizing: border-box;
+  margin: 0 0 12px; break-inside: avoid; -webkit-column-break-inside: avoid; page-break-inside: avoid;
+}
 
 .msn-card {
   position: relative; min-width: 0; border-radius: 10px;
@@ -1088,7 +1268,7 @@ var CSS = String.raw`
   transition: box-shadow .15s ease, border-color .15s ease, transform .15s ease;
 }
 .msn-card:hover { box-shadow: 0 6px 18px rgba(15, 23, 42, .13); }
-/* 优先级色条沿用卡片便签 6 色板的柔和背景色（粉 / 黄 / 灰），不再引入新的主色。 */
+/* 优先级色条沿用备忘录 6 色板的柔和背景色（粉 / 黄 / 灰），不再引入新的主色。 */
 .msn-card.priority-high { border-top-color: #f8d9e6; }
 .msn-card.priority-medium { border-top-color: #fff4b8; }
 .msn-card.priority-low { border-top-color: #e9eaec; }
@@ -1115,7 +1295,8 @@ var CSS = String.raw`
   font-size: 10px; font-weight: 650; color: #b52d2d; background: rgba(214, 69, 69, .10);
   border: 1px solid rgba(214, 69, 69, .28);
 }
-.msn-postpone-row { display: flex; gap: 5px; margin-top: 3px; }
+.msn-postpone-row { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 3px; min-width: 0; }
+.msn-postpone-row .msn-btn { flex: 0 1 auto; min-width: 0; padding: 0 7px; font-size: 11px; }
 .msn-batch-bar {
   display: flex; align-items: center; gap: 8px; flex-wrap: wrap; flex: 0 0 auto;
   margin: 0 14px 8px; padding: 7px 10px; border-radius: 8px;
@@ -1135,7 +1316,7 @@ var CSS = String.raw`
 }
 .msn-card-title:focus { background: var(--msn-panel); box-shadow: 0 0 0 1px var(--msn-line); white-space: normal; }
 .msn-card-title.manual { border-bottom: 1px dashed var(--msn-accent); }
-/* 状态徽标对齐卡片便签的 tone 配色：neutral/brand/success 背景与 6 色板文字色，不再用主题强调色。 */
+/* 状态徽标对齐备忘录的 tone 配色：neutral/brand/success 背景与 6 色板文字色，不再用主题强调色。 */
 .msn-card-status {
   flex: 0 0 auto; height: 21px; border-radius: 999px; padding: 0 7px;
   border: 1px solid rgba(15, 23, 42, .10); background: rgba(15, 23, 42, .10); font-size: 10.5px; font-weight: 650;
@@ -1150,7 +1331,7 @@ var CSS = String.raw`
 /* 展开后编辑区里已有可编辑的描述框，卡片上的静态描述隐藏，避免同一段文字显示两遍。 */
 .msn-card.expanded .msn-card-desc { display: none; }
 .msn-card-link-row { display: flex; align-items: center; margin-top: 8px; }
-/* 操作入口强调色改用卡片便签蓝色板，不再用主题蓝。 */
+/* 操作入口强调色改用备忘录蓝色板，不再用主题蓝。 */
 .msn-card-mail-link {
   display: inline-flex; align-items: center; gap: 4px; padding: 2px 6px;
   border: 1px solid rgba(28, 63, 125, .22); border-radius: 5px; background: #d6e4ff;
@@ -1204,7 +1385,7 @@ var CSS = String.raw`
 .msn-card-icons { display: flex; gap: 2px; }
 
 .msn-editor { padding: 0 11px 10px; }
-.msn-editor-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.msn-editor-grid { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: 8px; }
 .msn-field { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
 .msn-field.full { grid-column: 1 / -1; }
 .msn-label { color: var(--msn-muted); font-size: 10px; display: flex; align-items: center; gap: 3px; }
@@ -1361,7 +1542,7 @@ var CSS = String.raw`
 }
 .msn-rail-count { font-size: 11px; font-weight: 700; color: var(--msn-muted); margin-top: 3px; }
 
-/* ---------- 卡片便签 ---------- */
+/* ---------- 备忘录 ---------- */
 /* 视图切换：借用 msn-filter 的胶囊外观，做成两段式 tab。 */
 .msn-segmented { display: inline-flex; padding: 2px; border-radius: 7px; background: var(--msn-panel); gap: 1px; }
 .msn-segmented button {
@@ -1388,6 +1569,13 @@ var CSS = String.raw`
 
 .msn-board { display: flex; flex-direction: column; gap: 12px; }
 .msn-board-bar { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.msn-board-views { display: inline-flex; align-items: center; gap: 2px; padding: 3px; border-radius: 8px; background: var(--msn-panel); }
+.msn-board-view {
+  border: 0; border-radius: 6px; background: transparent; color: var(--msn-muted);
+  font-size: 11.5px; padding: 4px 10px; cursor: pointer; font-family: inherit; white-space: nowrap;
+}
+.msn-board-view:hover { background: var(--msn-panel-2); color: var(--msn-text); }
+.msn-board-view.active { background: var(--msn-card); color: var(--msn-text); font-weight: 650; box-shadow: 0 1px 2px rgba(15, 23, 42, .10); }
 .msn-board-filters { display: inline-flex; align-items: center; gap: 6px; padding: 3px; border-radius: 8px; background: var(--msn-panel); }
 .msn-board-filter {
   width: 18px; height: 18px; border-radius: 5px; border: 1px solid rgba(15, 23, 42, .16);
@@ -1405,7 +1593,7 @@ var CSS = String.raw`
   font-size: 11px; color: var(--msn-faint);
 }
 
-/* 设置弹窗里「卡片便签」只读配置区块 */
+/* 设置弹窗里「备忘录」只读配置区块 */
 .msn-settings-extra {
   margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--msn-border);
   display: flex; flex-direction: column; gap: 8px;
@@ -1474,18 +1662,26 @@ var CSS = String.raw`
 .msn-board-pick-item:hover { background: var(--msn-panel-2); }
 .msn-board-pick-item.active { background: var(--msn-accent-soft); color: var(--msn-accent); font-weight: 650; }
 
-/* 默认 3 行截断；点击展开后完整显示。 */
+/* 内容始终完整显示（不截断）；点击内容直接进入行内编辑。 */
 .msn-board-content {
-  display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical;
-  overflow: hidden; text-align: left; border: 0; background: var(--msn-bg); padding: 4px 6px; border-radius: 5px;
+  display: block; width: 100%; box-sizing: border-box; overflow: visible;
+  text-align: left; border: 0; background: var(--msn-bg); padding: 4px 6px; border-radius: 5px;
   color: inherit; font-size: 12.5px; line-height: 1.55; white-space: pre-wrap;
-  word-break: break-word; cursor: default; font-family: inherit;
+  word-break: break-word; cursor: text; font-family: inherit;
 }
-.msn-board-card.expanded .msn-board-content { display: block; overflow: visible; -webkit-line-clamp: unset; }
-.msn-board-content:not(:empty) { cursor: pointer; }
+.msn-board-content:hover { box-shadow: inset 0 0 0 1px rgba(37, 99, 235, .35); }
+.msn-board-editor { display: flex; flex-direction: column; gap: 6px; }
+.msn-board-content-edit {
+  display: block; width: 100%; box-sizing: border-box; min-height: 64px;
+  text-align: left; border: 1px solid rgba(37, 99, 235, .45); background: var(--msn-bg); padding: 4px 6px; border-radius: 5px;
+  color: inherit; font-size: 12.5px; line-height: 1.55; white-space: pre-wrap;
+  word-break: break-word; font-family: inherit; resize: none; overflow: hidden; outline: none;
+}
+.msn-board-content-edit:focus { border-color: var(--msn-accent); box-shadow: 0 0 0 2px rgba(37, 99, 235, .15); }
+.msn-board-edit-actions { display: flex; justify-content: flex-end; gap: 6px; }
 
 @media (max-width: 1180px) {
-  .msn-left { flex-basis: 280px; width: 280px; }
+  .msn-left { flex-basis: 560px; width: 560px; }
   .msn-search { flex-basis: 170px; }
 }
 @media (max-width: 900px) {
@@ -1606,6 +1802,7 @@ var CSS = String.raw`
 /* 邮件动态列表 */
 .msn-dark .msn-log-tag.action { color: var(--msn-dark-green-ink); background: var(--msn-dark-green-bg); }
 .msn-dark .msn-log-tag.skip { color: var(--msn-dark-ink-soft); }
+.msn-dark .msn-log-full.action { color: var(--msn-dark-green-ink); background: var(--msn-dark-green-bg); }
 
 /* 待确认进展 / 提示条 */
 .msn-dark .msn-pending { border-color: rgba(230, 170, 70, .38); background: var(--msn-dark-amber-bg); }
@@ -1675,7 +1872,7 @@ var CSS = String.raw`
 .msn-dark .msn-left.closed .msn-left-head > .msn-btn svg,
 .msn-dark .msn-rail-label { color: var(--msn-dark-blue-ink); }
 
-/* 视图切换 / 卡片便签 */
+/* 视图切换 / 备忘录 */
 .msn-dark .msn-segmented button { color: var(--msn-dark-ink-soft); }
 .msn-dark .msn-segmented button.active { background: var(--msn-dark-bg); color: var(--msn-dark-ink); }
 .msn-dark .msn-segmented.tab button.active { background: var(--msn-dark-blue-bg); color: var(--msn-dark-blue-ink); }
@@ -1693,7 +1890,7 @@ var CSS = String.raw`
 .msn-dark .msn-board-status[data-tone='warn'] { background: var(--msn-dark-amber-bg); }
 .msn-dark .msn-board-dot { border-color: var(--msn-dark-line); }
 .msn-dark .msn-board-picker { background: var(--msn-dark-bg); border-color: var(--msn-dark-line); }
-.msn-dark .msn-board-content { background: transparent; }
+.msn-dark .msn-board-content, .msn-dark .msn-board-content-edit { background: transparent; }
 
 /* 设置里的状态标签 */
 .msn-dark .msn-settings-status-item { border-color: var(--msn-dark-line); background: var(--msn-dark-bg); color: var(--msn-dark-ink-soft); }
@@ -1701,10 +1898,27 @@ var CSS = String.raw`
 .msn-dark .msn-settings-status-item[data-tone='success'] { color: var(--msn-dark-green-ink); }
 .msn-dark .msn-settings-status-item[data-tone='danger'] { color: var(--msn-dark-red-ink); }
 .msn-dark .msn-settings-status-item[data-tone='warn'] { color: var(--msn-dark-amber-ink); }
+
+/* ── 邮件详情弹窗：正文默认折叠 / 富文本（图表）渲染 ───────────────────── */
+/* 右上角「显示全文 / 收起」按钮：和关闭按钮同一行，紧挨在其左侧。 */
+.msn-detail-toggle { flex: 0 0 auto; white-space: nowrap; margin-top: 2px; }
+/* 折叠态预览：只显示一小段文本或提示，不撑高弹窗。 */
+.msn-mail-preview {
+  font-size: 12px; line-height: 1.7; color: var(--msn-muted);
+  padding: 10px 12px; border-radius: 7px;
+  background: var(--msn-panel); border: 1px dashed var(--msn-line-soft);
+  max-height: 8.5em; overflow: hidden; white-space: pre-wrap; word-break: break-word;
+}
+.msn-mail-preview-text { color: var(--msn-text); }
+/* 展开态：HTML 邮件用 sandbox iframe 原生渲染，白底保证深色主题下也能读清图表。 */
+.msn-mail-frame {
+  display: block; width: 100%; border: 1px solid var(--msn-line-soft);
+  border-radius: 7px; background: #ffffff;
+}
 `;
 
 // src/client/entry.tsx
-var { useCallback, useEffect: useEffect2, useMemo, useRef: useRef2, useState } = React3;
+var { useCallback, useEffect: useEffect2, useMemo: useMemo2, useRef: useRef3, useState: useState2 } = React3;
 var NOTIFY_KEY = "msn:desktop-notify";
 function errorText(error) {
   if (error instanceof Error) {
@@ -1760,7 +1974,7 @@ function formToPatch(form) {
   return patch;
 }
 function useOnline() {
-  const [online, setOnline] = useState(
+  const [online, setOnline] = useState2(
     () => typeof navigator === "undefined" ? true : navigator.onLine
   );
   useEffect2(() => {
@@ -1776,7 +1990,7 @@ function useOnline() {
   return online;
 }
 function useColumns(ref) {
-  const [columns, setColumns] = useState(3);
+  const [columns, setColumns] = useState2(3);
   useEffect2(() => {
     const element = ref.current;
     if (!element) return;
@@ -1850,7 +2064,7 @@ function EmptyState({
   onSync,
   syncing
 }) {
-  return /* @__PURE__ */ React3.createElement("div", { className: "msn-empty" }, /* @__PURE__ */ React3.createElement("span", { className: "msn-empty-mark" }, /* @__PURE__ */ React3.createElement(NoteIcon, { size: 24 })), /* @__PURE__ */ React3.createElement("div", { className: "msn-empty-title" }, configured ? tr("\u8FD8\u6CA1\u6709\u5361\u7247\u4FBF\u7B7E") : tr("\u8FDE\u63A5\u4F60\u7684\u90AE\u7BB1")), /* @__PURE__ */ React3.createElement("div", { className: "msn-empty-text" }, configured ? tr("\u70B9\u51FB\u300C\u62C9\u53D6\u90AE\u4EF6\u300D\uFF0C\u4ECE\u6700\u8FD1\u51E0\u5929\u7684\u90AE\u4EF6\u91CC\u627E\u51FA\u9700\u8981\u4F60\u5904\u7406\u7684\u4E8B\uFF0C\u751F\u6210\u4FBF\u7B7E\u3002\u91CD\u590D\u62C9\u53D6\u4E0D\u4F1A\u4EA7\u751F\u91CD\u590D\u4FBF\u7B7E\u3002") : tr("\u8BBE\u7F6E\u90AE\u7BB1\u5730\u5740\u548C IMAP \u5E94\u7528\u4E13\u7528\u5BC6\u7801\u540E\uFF0C\u70B9\u300C\u62C9\u53D6\u90AE\u4EF6\u300D\u5373\u53EF\u628A\u9700\u8981\u4F60\u5904\u7406\u7684\u90AE\u4EF6\u53D8\u6210\u4FBF\u7B7E\u3002\u6240\u6709\u5185\u5BB9\u53EA\u4FDD\u5B58\u5728\u672C\u673A\u3002")), /* @__PURE__ */ React3.createElement("div", { className: "msn-empty-actions" }, configured ? /* @__PURE__ */ React3.createElement("button", { type: "button", className: "msn-btn primary", onClick: onSync, disabled: syncing }, syncing ? /* @__PURE__ */ React3.createElement(Spinner, null) : /* @__PURE__ */ React3.createElement(SyncIcon, { size: 14 }), syncing ? tr("\u6B63\u5728\u62C9\u53D6\u2026") : tr("\u62C9\u53D6\u90AE\u4EF6")) : /* @__PURE__ */ React3.createElement("button", { type: "button", className: "msn-btn primary", onClick: onSetup }, /* @__PURE__ */ React3.createElement(SettingsIcon, { size: 14 }), tr("\u914D\u7F6E\u90AE\u7BB1")), /* @__PURE__ */ React3.createElement("button", { type: "button", className: "msn-btn", onClick: onDemo }, /* @__PURE__ */ React3.createElement(SparkIcon, { size: 14 }), tr("\u7528\u793A\u4F8B\u6570\u636E\u6F14\u793A"))));
+  return /* @__PURE__ */ React3.createElement("div", { className: "msn-empty" }, /* @__PURE__ */ React3.createElement("span", { className: "msn-empty-mark" }, /* @__PURE__ */ React3.createElement(NoteIcon, { size: 24 })), /* @__PURE__ */ React3.createElement("div", { className: "msn-empty-title" }, configured ? tr("\u8FD8\u6CA1\u6709\u5907\u5FD8\u5F55") : tr("\u8FDE\u63A5\u4F60\u7684\u90AE\u7BB1")), /* @__PURE__ */ React3.createElement("div", { className: "msn-empty-text" }, configured ? tr("\u70B9\u51FB\u300C\u62C9\u53D6\u90AE\u4EF6\u300D\uFF0C\u4ECE\u6700\u8FD1\u51E0\u5929\u7684\u90AE\u4EF6\u91CC\u627E\u51FA\u9700\u8981\u4F60\u5904\u7406\u7684\u4E8B\uFF0C\u751F\u6210\u4FBF\u7B7E\u3002\u91CD\u590D\u62C9\u53D6\u4E0D\u4F1A\u4EA7\u751F\u91CD\u590D\u4FBF\u7B7E\u3002") : tr("\u8BBE\u7F6E\u90AE\u7BB1\u5730\u5740\u548C IMAP \u5E94\u7528\u4E13\u7528\u5BC6\u7801\u540E\uFF0C\u70B9\u300C\u62C9\u53D6\u90AE\u4EF6\u300D\u5373\u53EF\u628A\u9700\u8981\u4F60\u5904\u7406\u7684\u90AE\u4EF6\u53D8\u6210\u4FBF\u7B7E\u3002\u6240\u6709\u5185\u5BB9\u53EA\u4FDD\u5B58\u5728\u672C\u673A\u3002")), /* @__PURE__ */ React3.createElement("div", { className: "msn-empty-actions" }, configured ? /* @__PURE__ */ React3.createElement("button", { type: "button", className: "msn-btn primary", onClick: onSync, disabled: syncing }, syncing ? /* @__PURE__ */ React3.createElement(Spinner, null) : /* @__PURE__ */ React3.createElement(SyncIcon, { size: 14 }), syncing ? tr("\u6B63\u5728\u62C9\u53D6\u2026") : tr("\u62C9\u53D6\u90AE\u4EF6")) : /* @__PURE__ */ React3.createElement("button", { type: "button", className: "msn-btn primary", onClick: onSetup }, /* @__PURE__ */ React3.createElement(SettingsIcon, { size: 14 }), tr("\u914D\u7F6E\u90AE\u7BB1")), /* @__PURE__ */ React3.createElement("button", { type: "button", className: "msn-btn", onClick: onDemo }, /* @__PURE__ */ React3.createElement(SparkIcon, { size: 14 }), tr("\u7528\u793A\u4F8B\u6570\u636E\u6F14\u793A"))));
 }
 function resolveBoardColors(colors) {
   if (!Array.isArray(colors)) return { colors: DEFAULT_BOARD_COLORS, locked: false };
@@ -1870,14 +2084,14 @@ function BoardNoteDialog({
   onToast
 }) {
   const dialogRef = useDialogBehavior(onClose);
-  const [content, setContent] = useState(initial?.content || "");
-  const [color, setColor] = useState(initial?.color || colors[0]?.key || "yellow");
-  const [status, setStatus2] = useState(initial?.status || statuses[0]?.key || "todo");
-  const [saving, setSaving] = useState(false);
+  const [content, setContent] = useState2(initial?.content || "");
+  const [color, setColor] = useState2(initial?.color || colors[0]?.key || "yellow");
+  const [status, setStatus2] = useState2(initial?.status || statuses[0]?.key || "todo");
+  const [saving, setSaving] = useState2(false);
   const save = async () => {
     const value = content.trim();
     if (!value) {
-      onToast(tr("\u4FBF\u7B7E\u5185\u5BB9\u4E0D\u80FD\u4E3A\u7A7A"), "error");
+      onToast(tr("\u5907\u5FD8\u5F55\u5185\u5BB9\u4E0D\u80FD\u4E3A\u7A7A"), "error");
       return;
     }
     if (saving) return;
@@ -1908,9 +2122,9 @@ function BoardNoteDialog({
         style: { width: "min(520px, 100%)" },
         role: "dialog",
         "aria-modal": "true",
-        "aria-label": initial ? tr("\u7F16\u8F91\u5361\u7247\u4FBF\u7B7E") : tr("\u65B0\u5EFA\u5361\u7247\u4FBF\u7B7E")
+        "aria-label": initial ? tr("\u7F16\u8F91\u5907\u5FD8\u5F55") : tr("\u65B0\u5EFA\u5907\u5FD8\u5F55")
       },
-      /* @__PURE__ */ React3.createElement("div", { className: "msn-dialog-head" }, /* @__PURE__ */ React3.createElement("span", { className: "msn-brand-mark", style: { width: 34, height: 34 } }, /* @__PURE__ */ React3.createElement(NoteIcon, { size: 18 })), /* @__PURE__ */ React3.createElement("div", { className: "msn-dialog-head-text" }, /* @__PURE__ */ React3.createElement("div", { className: "msn-dialog-title" }, initial ? tr("\u7F16\u8F91\u5361\u7247\u4FBF\u7B7E") : tr("\u65B0\u5EFA\u5361\u7247\u4FBF\u7B7E")), /* @__PURE__ */ React3.createElement("div", { className: "msn-dialog-sub" }, tr("\u5361\u7247\u4FBF\u7B7E\u4E0E\u90AE\u4EF6\u5F85\u529E\u5206\u5F00\u4FDD\u5B58\uFF0C\u4E92\u4E0D\u5F71\u54CD"))), /* @__PURE__ */ React3.createElement("button", { type: "button", className: "msn-btn ghost small icon", onClick: onClose, "aria-label": tr("\u5173\u95ED") }, /* @__PURE__ */ React3.createElement(CloseIcon, { size: 14 }))),
+      /* @__PURE__ */ React3.createElement("div", { className: "msn-dialog-head" }, /* @__PURE__ */ React3.createElement("span", { className: "msn-brand-mark", style: { width: 34, height: 34 } }, /* @__PURE__ */ React3.createElement(NoteIcon, { size: 18 })), /* @__PURE__ */ React3.createElement("div", { className: "msn-dialog-head-text" }, /* @__PURE__ */ React3.createElement("div", { className: "msn-dialog-title" }, initial ? tr("\u7F16\u8F91\u5907\u5FD8\u5F55") : tr("\u65B0\u5EFA\u5907\u5FD8\u5F55")), /* @__PURE__ */ React3.createElement("div", { className: "msn-dialog-sub" }, tr("\u5907\u5FD8\u5F55\u4E0E\u90AE\u4EF6\u5F85\u529E\u5206\u5F00\u4FDD\u5B58\uFF0C\u4E92\u4E0D\u5F71\u54CD"))), /* @__PURE__ */ React3.createElement("button", { type: "button", className: "msn-btn ghost small icon", onClick: onClose, "aria-label": tr("\u5173\u95ED") }, /* @__PURE__ */ React3.createElement(CloseIcon, { size: 14 }))),
       /* @__PURE__ */ React3.createElement("div", { className: "msn-dialog-body" }, /* @__PURE__ */ React3.createElement("div", { className: "msn-field", style: { marginBottom: 12 } }, /* @__PURE__ */ React3.createElement("span", { className: "msn-label" }, tr("\u5185\u5BB9")), /* @__PURE__ */ React3.createElement(
         "textarea",
         {
@@ -1920,10 +2134,10 @@ function BoardNoteDialog({
           autoFocus: true,
           onChange: (event) => setContent(event.target.value),
           placeholder: tr("\u968F\u624B\u8BB0\u70B9\u4EC0\u4E48\u2026"),
-          "aria-label": tr("\u4FBF\u7B7E\u5185\u5BB9"),
+          "aria-label": tr("\u5907\u5FD8\u5F55\u5185\u5BB9"),
           style: { minHeight: 130 }
         }
-      )), colorsLocked ? null : /* @__PURE__ */ React3.createElement("div", { className: "msn-field", style: { marginBottom: 12 } }, /* @__PURE__ */ React3.createElement("span", { className: "msn-label" }, tr("\u989C\u8272")), /* @__PURE__ */ React3.createElement("div", { className: "msn-swatches", role: "radiogroup", "aria-label": tr("\u4FBF\u7B7E\u989C\u8272") }, colors.map((option) => /* @__PURE__ */ React3.createElement(
+      )), colorsLocked ? null : /* @__PURE__ */ React3.createElement("div", { className: "msn-field", style: { marginBottom: 12 } }, /* @__PURE__ */ React3.createElement("span", { className: "msn-label" }, tr("\u989C\u8272")), /* @__PURE__ */ React3.createElement("div", { className: "msn-swatches", role: "radiogroup", "aria-label": tr("\u5907\u5FD8\u5F55\u989C\u8272") }, colors.map((option) => /* @__PURE__ */ React3.createElement(
         "button",
         {
           key: option.key,
@@ -1936,7 +2150,7 @@ function BoardNoteDialog({
           style: { background: option.background },
           onClick: () => setColor(option.key)
         }
-      )))), /* @__PURE__ */ React3.createElement("div", { className: "msn-field" }, /* @__PURE__ */ React3.createElement("span", { className: "msn-label" }, tr("\u72B6\u6001")), /* @__PURE__ */ React3.createElement("div", { className: "msn-segmented", role: "radiogroup", "aria-label": tr("\u4FBF\u7B7E\u72B6\u6001") }, statuses.map((option) => /* @__PURE__ */ React3.createElement(
+      )))), /* @__PURE__ */ React3.createElement("div", { className: "msn-field" }, /* @__PURE__ */ React3.createElement("span", { className: "msn-label" }, tr("\u72B6\u6001")), /* @__PURE__ */ React3.createElement("div", { className: "msn-segmented", role: "radiogroup", "aria-label": tr("\u5907\u5FD8\u5F55\u72B6\u6001") }, statuses.map((option) => /* @__PURE__ */ React3.createElement(
         "button",
         {
           key: option.key,
@@ -1960,18 +2174,59 @@ function BoardNoteCard({
   busy,
   onUpdateColor,
   onUpdateStatus,
-  onEdit,
+  onSaveContent,
   onDelete
 }) {
-  const [expanded, setExpanded] = useState(false);
-  const [picker, setPicker] = useState(null);
+  const [picker, setPicker] = useState2(null);
+  const [editing, setEditing] = useState2(false);
+  const [draft, setDraft] = useState2(note.content);
+  const [savingLocal, setSavingLocal] = useState2(false);
+  const textareaRef = React3.useRef(null);
+  const savingRef = React3.useRef(false);
   const palette = colors.find((item) => item.key === note.color) ?? colors[0];
   const statusOption = statuses.find((item) => item.key === note.status) ?? statuses[0];
-  const long = note.content.length > 90 || note.content.includes("\n");
+  useEffect2(() => {
+    if (!editing) setDraft(note.content);
+  }, [note.content, editing]);
+  useEffect2(() => {
+    if (!editing) return;
+    const el = textareaRef.current;
+    if (!el) return;
+    el.focus();
+    el.setSelectionRange(el.value.length, el.value.length);
+  }, [editing]);
+  useEffect2(() => {
+    if (!editing) return;
+    const el = textareaRef.current;
+    if (!el) return;
+    el.style.height = "auto";
+    el.style.height = `${el.scrollHeight}px`;
+  }, [editing, draft]);
+  const cancelEdit = () => {
+    setDraft(note.content);
+    setEditing(false);
+  };
+  const commitEdit = async () => {
+    if (savingRef.current) return;
+    if (draft.trim() === note.content.trim()) {
+      setDraft(note.content);
+      setEditing(false);
+      return;
+    }
+    savingRef.current = true;
+    setSavingLocal(true);
+    try {
+      const ok = await onSaveContent(note.id, draft);
+      if (ok) setEditing(false);
+    } finally {
+      savingRef.current = false;
+      setSavingLocal(false);
+    }
+  };
   return /* @__PURE__ */ React3.createElement(
     "article",
     {
-      className: `msn-board-card ${expanded ? "expanded" : ""}`,
+      className: "msn-board-card",
       style: { background: palette?.background, color: palette?.text },
       "aria-label": note.content.slice(0, 40),
       onMouseLeave: () => setPicker(null)
@@ -2004,19 +2259,8 @@ function BoardNoteCard({
       {
         type: "button",
         className: "msn-board-tool",
-        title: tr("\u7F16\u8F91"),
-        "aria-label": tr("\u7F16\u8F91\u4FBF\u7B7E"),
-        disabled: busy,
-        onClick: () => onEdit(note)
-      },
-      /* @__PURE__ */ React3.createElement(EditIcon, { size: 12 })
-    ), /* @__PURE__ */ React3.createElement(
-      "button",
-      {
-        type: "button",
-        className: "msn-board-tool",
         title: tr("\u5220\u9664"),
-        "aria-label": tr("\u5220\u9664\u4FBF\u7B7E"),
+        "aria-label": tr("\u5220\u9664\u5907\u5FD8\u5F55"),
         disabled: busy,
         onClick: () => onDelete(note)
       },
@@ -2054,14 +2298,57 @@ function BoardNoteCard({
       },
       option.label
     ))) : null,
-    /* @__PURE__ */ React3.createElement(
+    editing ? /* @__PURE__ */ React3.createElement("div", { className: "msn-board-editor" }, /* @__PURE__ */ React3.createElement(
+      "textarea",
+      {
+        ref: textareaRef,
+        className: "msn-board-content-edit",
+        value: draft,
+        rows: 2,
+        disabled: savingLocal,
+        "aria-label": tr("\u7F16\u8F91\u5907\u5FD8\u5F55"),
+        onChange: (e) => setDraft(e.target.value),
+        onBlur: () => void commitEdit(),
+        onKeyDown: (e) => {
+          if (e.key === "Escape") {
+            e.preventDefault();
+            cancelEdit();
+          } else if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) {
+            e.preventDefault();
+            void commitEdit();
+          }
+        }
+      }
+    ), /* @__PURE__ */ React3.createElement("div", { className: "msn-board-edit-actions" }, /* @__PURE__ */ React3.createElement(
+      "button",
+      {
+        type: "button",
+        className: "msn-btn small",
+        disabled: savingLocal,
+        onMouseDown: (e) => e.preventDefault(),
+        onClick: cancelEdit
+      },
+      tr("\u53D6\u6D88")
+    ), /* @__PURE__ */ React3.createElement(
+      "button",
+      {
+        type: "button",
+        className: "msn-btn small primary",
+        disabled: savingLocal,
+        onMouseDown: (e) => e.preventDefault(),
+        onClick: () => void commitEdit()
+      },
+      savingLocal ? tr("\u4FDD\u5B58\u4E2D\u2026") : tr("\u4FDD\u5B58")
+    ))) : /* @__PURE__ */ React3.createElement(
       "button",
       {
         type: "button",
         className: "msn-board-content",
-        onClick: () => long && setExpanded((value) => !value),
-        "aria-expanded": expanded,
-        title: long ? tr("\u70B9\u51FB\u5C55\u5F00 / \u6536\u8D77") : void 0
+        title: tr("\u70B9\u51FB\u7F16\u8F91"),
+        onClick: () => {
+          setDraft(note.content);
+          setEditing(true);
+        }
       },
       note.content
     )
@@ -2077,17 +2364,42 @@ function BoardNotesView({
   onAdd,
   onUpdateColor,
   onUpdateStatus,
-  onEdit,
+  onSaveContent,
   onDelete
 }) {
-  const [colorFilter, setColorFilter] = useState("");
-  const [query, setQuery] = useState("");
+  const [colorFilter, setColorFilter] = useState2("");
+  const [query, setQuery] = useState2("");
+  const [view, setView] = useState2("active");
+  const activeTotal = notes.filter((note) => note.status !== "done").length;
+  const doneTotal = notes.filter((note) => note.status === "done").length;
   const visible = notes.filter((note) => {
     if (colorFilter && note.color !== colorFilter) return false;
     if (!query.trim()) return true;
     return note.content.toLowerCase().includes(query.trim().toLowerCase());
   });
-  return /* @__PURE__ */ React3.createElement("div", { className: "msn-board" }, /* @__PURE__ */ React3.createElement("div", { className: "msn-board-bar" }, /* @__PURE__ */ React3.createElement("div", { className: "msn-board-filters", role: "group", "aria-label": tr("\u6309\u989C\u8272\u7B5B\u9009") }, colorsLocked ? (
+  const shown = visible.filter((note) => view === "done" ? note.status === "done" : note.status !== "done");
+  const viewTotal = view === "done" ? doneTotal : activeTotal;
+  return /* @__PURE__ */ React3.createElement("div", { className: "msn-board" }, /* @__PURE__ */ React3.createElement("div", { className: "msn-board-bar" }, /* @__PURE__ */ React3.createElement("div", { className: "msn-board-views", role: "tablist", "aria-label": tr("\u5907\u5FD8\u5F55\u89C6\u56FE") }, /* @__PURE__ */ React3.createElement(
+    "button",
+    {
+      type: "button",
+      role: "tab",
+      "aria-selected": view === "active",
+      className: `msn-board-view ${view === "active" ? "active" : ""}`,
+      onClick: () => setView("active")
+    },
+    tf("\u5F85\u529E / \u8FDB\u884C\u4E2D\uFF08{n}\uFF09", { n: activeTotal })
+  ), /* @__PURE__ */ React3.createElement(
+    "button",
+    {
+      type: "button",
+      role: "tab",
+      "aria-selected": view === "done",
+      className: `msn-board-view ${view === "done" ? "active" : ""}`,
+      onClick: () => setView("done")
+    },
+    tf("\u5DF2\u5B8C\u6210 \xB7 \u5F52\u6863\uFF08{n}\uFF09", { n: doneTotal })
+  )), /* @__PURE__ */ React3.createElement("div", { className: "msn-board-filters", role: "group", "aria-label": tr("\u6309\u989C\u8272\u7B5B\u9009") }, colorsLocked ? (
     // 色板被配置清空：颜色锁定，只显示说明，不提供色点筛选。
     /* @__PURE__ */ React3.createElement("span", { className: "msn-board-locked", title: tr("\u8BBE\u7F6E\u91CC\u628A\u8272\u677F\u6E05\u7A7A\u4E86\uFF0C\u989C\u8272\u5DF2\u9501\u5B9A") }, tr("\u989C\u8272\u5DF2\u9501\u5B9A"))
   ) : /* @__PURE__ */ React3.createElement(React3.Fragment, null, /* @__PURE__ */ React3.createElement(
@@ -2116,10 +2428,10 @@ function BoardNotesView({
     {
       value: query,
       onChange: (event) => setQuery(event.target.value),
-      placeholder: tr("\u641C\u7D22\u5361\u7247\u4FBF\u7B7E"),
-      "aria-label": tr("\u641C\u7D22\u5361\u7247\u4FBF\u7B7E")
+      placeholder: tr("\u641C\u7D22\u5907\u5FD8\u5F55"),
+      "aria-label": tr("\u641C\u7D22\u5907\u5FD8\u5F55")
     }
-  )), /* @__PURE__ */ React3.createElement("span", { className: "grow" }), /* @__PURE__ */ React3.createElement("button", { type: "button", className: "msn-btn primary small", disabled: busy, onClick: onAdd }, /* @__PURE__ */ React3.createElement(PlusIcon, { size: 13 }), tr("\u65B0\u5EFA\u4FBF\u7B7E"))), visible.length === 0 ? /* @__PURE__ */ React3.createElement("div", { className: "msn-empty", style: { minHeight: 220 } }, /* @__PURE__ */ React3.createElement(NoteIcon, { size: 26 }), /* @__PURE__ */ React3.createElement("div", { className: "msn-empty-title" }, notes.length === 0 ? tr("\u8FD8\u6CA1\u6709\u5361\u7247\u4FBF\u7B7E") : tr("\u6CA1\u6709\u5339\u914D\u7684\u4FBF\u7B7E")), /* @__PURE__ */ React3.createElement("div", { className: "msn-empty-text" }, notes.length === 0 ? tr("\u5361\u7247\u4FBF\u7B7E\u53EF\u4EE5\u968F\u624B\u8BB0\u5F55\u3001\u9009\u4E2A\u989C\u8272\u3001\u6807\u4E2A\u72B6\u6001\uFF0C\u548C\u90AE\u4EF6\u5F85\u529E\u5206\u5F00\u4FDD\u5B58\u3002") : tr("\u6362\u4E2A\u989C\u8272\u7B5B\u9009\uFF0C\u6216\u6E05\u7A7A\u641C\u7D22\u5173\u952E\u8BCD\u8BD5\u8BD5\u3002")), /* @__PURE__ */ React3.createElement("div", { className: "msn-empty-actions" }, notes.length === 0 ? /* @__PURE__ */ React3.createElement("button", { type: "button", className: "msn-btn small primary", disabled: busy, onClick: onAdd }, /* @__PURE__ */ React3.createElement(PlusIcon, { size: 13 }), tr("\u65B0\u5EFA\u4FBF\u7B7E")) : /* @__PURE__ */ React3.createElement(
+  )), /* @__PURE__ */ React3.createElement("span", { className: "grow" }), /* @__PURE__ */ React3.createElement("button", { type: "button", className: "msn-btn primary small", disabled: busy, onClick: onAdd }, /* @__PURE__ */ React3.createElement(PlusIcon, { size: 13 }), tr("\u65B0\u5EFA\u5907\u5FD8\u5F55"))), shown.length === 0 ? /* @__PURE__ */ React3.createElement("div", { className: "msn-empty", style: { minHeight: 220 } }, /* @__PURE__ */ React3.createElement(NoteIcon, { size: 26 }), notes.length === 0 ? /* @__PURE__ */ React3.createElement(React3.Fragment, null, /* @__PURE__ */ React3.createElement("div", { className: "msn-empty-title" }, tr("\u8FD8\u6CA1\u6709\u5907\u5FD8\u5F55")), /* @__PURE__ */ React3.createElement("div", { className: "msn-empty-text" }, tr("\u5907\u5FD8\u5F55\u53EF\u4EE5\u968F\u624B\u8BB0\u5F55\u3001\u9009\u4E2A\u989C\u8272\u3001\u6807\u4E2A\u72B6\u6001\uFF0C\u548C\u90AE\u4EF6\u5F85\u529E\u5206\u5F00\u4FDD\u5B58\u3002")), /* @__PURE__ */ React3.createElement("div", { className: "msn-empty-actions" }, /* @__PURE__ */ React3.createElement("button", { type: "button", className: "msn-btn small primary", disabled: busy, onClick: onAdd }, /* @__PURE__ */ React3.createElement(PlusIcon, { size: 13 }), tr("\u65B0\u5EFA\u5907\u5FD8\u5F55")))) : viewTotal > 0 ? /* @__PURE__ */ React3.createElement(React3.Fragment, null, /* @__PURE__ */ React3.createElement("div", { className: "msn-empty-title" }, tr("\u6CA1\u6709\u5339\u914D\u7684\u5907\u5FD8\u5F55")), /* @__PURE__ */ React3.createElement("div", { className: "msn-empty-text" }, tr("\u6362\u4E2A\u989C\u8272\u7B5B\u9009\uFF0C\u6216\u6E05\u7A7A\u641C\u7D22\u5173\u952E\u8BCD\u8BD5\u8BD5\u3002")), /* @__PURE__ */ React3.createElement("div", { className: "msn-empty-actions" }, /* @__PURE__ */ React3.createElement(
     "button",
     {
       type: "button",
@@ -2130,7 +2442,7 @@ function BoardNotesView({
       }
     },
     tr("\u6E05\u9664\u7B5B\u9009")
-  ))) : /* @__PURE__ */ React3.createElement("div", { className: "msn-grid", style: { gridTemplateColumns: `repeat(${columns}, minmax(0, 1fr))` } }, visible.map((note) => /* @__PURE__ */ React3.createElement(
+  ))) : view === "active" ? /* @__PURE__ */ React3.createElement(React3.Fragment, null, /* @__PURE__ */ React3.createElement("div", { className: "msn-empty-title" }, tr("\u6CA1\u6709\u5F85\u529E\u6216\u8FDB\u884C\u4E2D\u7684\u5907\u5FD8\u5F55")), /* @__PURE__ */ React3.createElement("div", { className: "msn-empty-text" }, tr("\u5DF2\u5B8C\u6210\u7684\u5907\u5FD8\u5F55\u90FD\u5728\u300C\u5DF2\u5B8C\u6210 \xB7 \u5F52\u6863\u300D\u91CC\u3002")), /* @__PURE__ */ React3.createElement("div", { className: "msn-empty-actions" }, /* @__PURE__ */ React3.createElement("button", { type: "button", className: "msn-btn small", onClick: () => setView("done") }, tf("\u67E5\u770B\u5F52\u6863\uFF08{n}\uFF09", { n: doneTotal })))) : /* @__PURE__ */ React3.createElement(React3.Fragment, null, /* @__PURE__ */ React3.createElement("div", { className: "msn-empty-title" }, tr("\u5F52\u6863\u91CC\u8FD8\u6CA1\u6709\u5DF2\u5B8C\u6210\u7684\u5907\u5FD8\u5F55")), /* @__PURE__ */ React3.createElement("div", { className: "msn-empty-text" }, tr("\u628A\u5907\u5FD8\u5F55\u72B6\u6001\u8BBE\u4E3A\u300C\u5DF2\u5B8C\u6210\u300D\u540E\u4F1A\u81EA\u52A8\u6536\u8FDB\u8FD9\u91CC\u3002")), /* @__PURE__ */ React3.createElement("div", { className: "msn-empty-actions" }, /* @__PURE__ */ React3.createElement("button", { type: "button", className: "msn-btn small", onClick: () => setView("active") }, tf("\u67E5\u770B\u5F85\u529E / \u8FDB\u884C\u4E2D\uFF08{n}\uFF09", { n: activeTotal }))))) : /* @__PURE__ */ React3.createElement("div", { className: "msn-board-masonry", style: { columnCount: Math.max(1, columns) } }, shown.map((note) => /* @__PURE__ */ React3.createElement(
     BoardNoteCard,
     {
       key: note.id,
@@ -2141,17 +2453,17 @@ function BoardNotesView({
       busy,
       onUpdateColor,
       onUpdateStatus,
-      onEdit,
+      onSaveContent,
       onDelete
     }
   ))));
 }
 function NoteCard(props) {
   const { note, highlighted, focused, busy, batchMode, selected, onToggleSelect, onBusy, onPatch, onStatus } = props;
-  const [title, setTitle] = useState(note.title);
-  const [description, setDescription] = useState(note.description);
-  const [saving, setSaving] = useState(false);
-  const titleRef = useRef2(null);
+  const [title, setTitle] = useState2(note.title);
+  const [description, setDescription] = useState2(note.description);
+  const [saving, setSaving] = useState2(false);
+  const titleRef = useRef3(null);
   useEffect2(() => setTitle(note.title), [note.title]);
   useEffect2(() => setDescription(note.description), [note.description]);
   useEffect2(() => {
@@ -2282,7 +2594,7 @@ function NoteCard(props) {
       /* @__PURE__ */ React3.createElement(MailIcon, { size: 12 }),
       tr("\u67E5\u770B\u90AE\u4EF6\u5168\u6587")
     )), note.hasUpdate ? /* @__PURE__ */ React3.createElement("div", { className: "msn-update-bar", title: tr("\u6709\u65B0\u7684\u90AE\u4EF6\u8FDB\u5C55") }, /* @__PURE__ */ React3.createElement(AlertIcon, { size: 14 }), /* @__PURE__ */ React3.createElement("div", { style: { minWidth: 0 } }, /* @__PURE__ */ React3.createElement("div", null, tr("\u6709\u65B0\u8FDB\u5C55\u3002\u90AE\u4EF6\u5185\u5BB9\u4E0D\u4F1A\u8986\u76D6\u4F60\u624B\u52A8\u7F16\u8F91\u8FC7\u7684\u5B57\u6BB5\u3002")), /* @__PURE__ */ React3.createElement("div", { className: "msn-update-actions" }, /* @__PURE__ */ React3.createElement("button", { type: "button", className: "msn-btn small", disabled: busy !== null, onClick: () => void props.onAdopt(note.id) }, tr("\u91C7\u7EB3\u5230\u63CF\u8FF0")), /* @__PURE__ */ React3.createElement("button", { type: "button", className: "msn-btn small ghost", disabled: busy !== null, onClick: () => void props.onDismiss(note.id) }, tr("\u5FFD\u7565\u6B64\u8FDB\u5C55"))))) : null),
-    /* @__PURE__ */ React3.createElement("div", { className: "msn-editor" }, /* @__PURE__ */ React3.createElement("div", { className: "msn-editor-grid" }, /* @__PURE__ */ React3.createElement("div", { className: "msn-field" }, /* @__PURE__ */ React3.createElement("span", { className: "msn-label" }, "\u622A\u6B62\u65F6\u95F4", note.manualFields.includes("deadline") ? /* @__PURE__ */ React3.createElement("span", { className: "manual-mark", title: tr("\u8FD9\u4E2A\u5B57\u6BB5\u4F60\u624B\u52A8\u6539\u8FC7\uFF0C\u90AE\u4EF6\u5237\u65B0\u4E0D\u4F1A\u8986\u76D6") }, "\u25CF") : null), /* @__PURE__ */ React3.createElement(
+    /* @__PURE__ */ React3.createElement("div", { className: "msn-editor" }, /* @__PURE__ */ React3.createElement("div", { className: "msn-editor-grid" }, /* @__PURE__ */ React3.createElement("div", { className: "msn-field" }, /* @__PURE__ */ React3.createElement("span", { className: "msn-label" }, tr("\u622A\u6B62\u65F6\u95F4"), note.manualFields.includes("deadline") ? /* @__PURE__ */ React3.createElement("span", { className: "manual-mark", title: tr("\u8FD9\u4E2A\u5B57\u6BB5\u4F60\u624B\u52A8\u6539\u8FC7\uFF0C\u90AE\u4EF6\u5237\u65B0\u4E0D\u4F1A\u8986\u76D6") }, "\u25CF") : null), /* @__PURE__ */ React3.createElement(
       "input",
       {
         type: "date",
@@ -2290,7 +2602,7 @@ function NoteCard(props) {
         value: note.deadline ? note.deadline.slice(0, 10) : "",
         onChange: (event) => void save({ deadline: event.target.value }, `deadline:${note.id}`)
       }
-    ), /* @__PURE__ */ React3.createElement("div", { className: "msn-postpone-row" }, /* @__PURE__ */ React3.createElement("button", { type: "button", className: "msn-btn small", disabled: busy !== null || saving, onClick: () => void save({ deadline: postponeDate(note.deadline, 1) }, `deadline:${note.id}`) }, tr("\u5EF6\u671F\u4E00\u5929")), /* @__PURE__ */ React3.createElement("button", { type: "button", className: "msn-btn small", disabled: busy !== null || saving, onClick: () => void save({ deadline: postponeDate(note.deadline, 7) }, `deadline:${note.id}`) }, tr("\u5EF6\u671F\u4E00\u5468")))), /* @__PURE__ */ React3.createElement("div", { className: "msn-field" }, /* @__PURE__ */ React3.createElement("span", { className: "msn-label" }, "\u4F18\u5148\u7EA7", note.manualFields.includes("priority") ? /* @__PURE__ */ React3.createElement("span", { className: "manual-mark", title: tr("\u8FD9\u4E2A\u5B57\u6BB5\u4F60\u624B\u52A8\u6539\u8FC7\uFF0C\u90AE\u4EF6\u5237\u65B0\u4E0D\u4F1A\u8986\u76D6") }, "\u25CF") : null), /* @__PURE__ */ React3.createElement(
+    ), /* @__PURE__ */ React3.createElement("div", { className: "msn-postpone-row" }, /* @__PURE__ */ React3.createElement("button", { type: "button", className: "msn-btn small", disabled: busy !== null || saving, onClick: () => void save({ deadline: postponeDate(note.deadline, 1) }, `deadline:${note.id}`) }, tr("\u5EF6\u671F\u4E00\u5929")), /* @__PURE__ */ React3.createElement("button", { type: "button", className: "msn-btn small", disabled: busy !== null || saving, onClick: () => void save({ deadline: postponeDate(note.deadline, 7) }, `deadline:${note.id}`) }, tr("\u5EF6\u671F\u4E00\u5468")))), /* @__PURE__ */ React3.createElement("div", { className: "msn-field" }, /* @__PURE__ */ React3.createElement("span", { className: "msn-label" }, tr("\u4F18\u5148\u7EA7"), note.manualFields.includes("priority") ? /* @__PURE__ */ React3.createElement("span", { className: "manual-mark", title: tr("\u8FD9\u4E2A\u5B57\u6BB5\u4F60\u624B\u52A8\u6539\u8FC7\uFF0C\u90AE\u4EF6\u5237\u65B0\u4E0D\u4F1A\u8986\u76D6") }, "\u25CF") : null), /* @__PURE__ */ React3.createElement(
       "select",
       {
         className: `msn-select ${manual("priority")}`,
@@ -2300,7 +2612,7 @@ function NoteCard(props) {
       /* @__PURE__ */ React3.createElement("option", { value: "high" }, tr("\u9AD8")),
       /* @__PURE__ */ React3.createElement("option", { value: "medium" }, tr("\u4E2D")),
       /* @__PURE__ */ React3.createElement("option", { value: "low" }, tr("\u4F4E"))
-    )), /* @__PURE__ */ React3.createElement("div", { className: "msn-field full" }, /* @__PURE__ */ React3.createElement("span", { className: "msn-label", title: tr("\u5BF9\u90AE\u4EF6\u5185\u5BB9\u7684\u6982\u62EC\u603B\u7ED3\uFF1B\u5B8C\u6574\u90AE\u4EF6\u70B9\u4E0A\u9762\u7684\u300C\u67E5\u770B\u90AE\u4EF6\u5168\u6587\u300D") }, "\u90AE\u4EF6\u5185\u5BB9\u603B\u7ED3", note.manualFields.includes("description") ? /* @__PURE__ */ React3.createElement("span", { className: "manual-mark", title: tr("\u8FD9\u4E2A\u5B57\u6BB5\u4F60\u624B\u52A8\u6539\u8FC7\uFF0C\u90AE\u4EF6\u5237\u65B0\u4E0D\u4F1A\u8986\u76D6") }, "\u25CF") : null), /* @__PURE__ */ React3.createElement(
+    )), /* @__PURE__ */ React3.createElement("div", { className: "msn-field full" }, /* @__PURE__ */ React3.createElement("span", { className: "msn-label", title: tr("\u5BF9\u90AE\u4EF6\u5185\u5BB9\u7684\u6982\u62EC\u603B\u7ED3\uFF1B\u5B8C\u6574\u90AE\u4EF6\u70B9\u4E0A\u9762\u7684\u300C\u67E5\u770B\u90AE\u4EF6\u5168\u6587\u300D") }, tr("\u90AE\u4EF6\u5185\u5BB9\u603B\u7ED3"), note.manualFields.includes("description") ? /* @__PURE__ */ React3.createElement("span", { className: "manual-mark", title: tr("\u8FD9\u4E2A\u5B57\u6BB5\u4F60\u624B\u52A8\u6539\u8FC7\uFF0C\u90AE\u4EF6\u5237\u65B0\u4E0D\u4F1A\u8986\u76D6") }, "\u25CF") : null), /* @__PURE__ */ React3.createElement(
       "textarea",
       {
         className: `msn-textarea ${manual("description")}`,
@@ -2357,7 +2669,7 @@ function LeftRail({
 }) {
   const { emails, pending, stats, config } = state;
   const syncing = busy === "sync" || state.sync.syncing;
-  const noteById = useMemo(() => {
+  const noteById = useMemo2(() => {
     const map = /* @__PURE__ */ new Map();
     for (const note of [...state.notes, ...state.doneNotes]) map.set(note.id, note);
     return map;
@@ -2385,6 +2697,34 @@ function LeftRail({
     syncing ? /* @__PURE__ */ React3.createElement(Spinner, null) : /* @__PURE__ */ React3.createElement(SyncIcon, { size: 13 })
   ) : null), closed ? /* @__PURE__ */ React3.createElement("div", { style: { display: "flex", flexDirection: "column", alignItems: "center", gap: 8, paddingTop: 10, color: "var(--msn-muted)" } }, /* @__PURE__ */ React3.createElement("span", { className: "msn-rail-label", "aria-hidden": "true" }, tr("\u90AE\u4EF6")), /* @__PURE__ */ React3.createElement("span", { className: "msn-count" }, stats.todo + stats.in_progress), pending.length > 0 ? /* @__PURE__ */ React3.createElement("span", { className: "msn-rail-count", title: tr("\u5F85\u786E\u8BA4\u7684\u65B0\u8FDB\u5C55") }, pending.length) : null) : /* @__PURE__ */ React3.createElement("div", { className: "msn-left-body" }, pending.length > 0 ? /* @__PURE__ */ React3.createElement("div", { className: "msn-section" }, /* @__PURE__ */ React3.createElement("div", { className: "msn-section-head" }, tr("\u5F85\u786E\u8BA4\u7684\u65B0\u8FDB\u5C55"), /* @__PURE__ */ React3.createElement("span", { className: "msn-count" }, pending.length)), pending.map((item) => /* @__PURE__ */ React3.createElement("div", { className: "msn-pending", key: item.id }, /* @__PURE__ */ React3.createElement("div", { className: "msn-pending-title" }, item.title || item.subject), /* @__PURE__ */ React3.createElement("div", { className: "msn-pending-meta" }, item.from, " \xB7 ", formatDateTime(item.date), " \xB7 ", item.reason === "done" ? tr("\u5DF2\u5B8C\u6210\u7EBF\u7A0B") : tr("\u5DF2\u5220\u9664\u7EBF\u7A0B")), /* @__PURE__ */ React3.createElement("div", { className: "msn-pending-text" }, item.latestProgress), /* @__PURE__ */ React3.createElement("div", { className: "msn-pending-actions" }, /* @__PURE__ */ React3.createElement("button", { type: "button", className: "msn-btn small primary", onClick: () => onPending(item, "accept") }, tr("\u91CD\u65B0\u6FC0\u6D3B")), /* @__PURE__ */ React3.createElement("button", { type: "button", className: "msn-btn small ghost", onClick: () => onPending(item, "dismiss") }, tr("\u5FFD\u7565")))))) : null, /* @__PURE__ */ React3.createElement("div", { className: "msn-section" }, /* @__PURE__ */ React3.createElement("div", { className: "msn-section-head" }, tr("\u6536\u5230\u7684\u90AE\u4EF6"), /* @__PURE__ */ React3.createElement("span", { className: "msn-count" }, emails.length)), /* @__PURE__ */ React3.createElement("div", { className: "msn-section-hint" }, tr("\u6BCF\u5C01\u90AE\u4EF6\u90FD\u5728\u8FD9\u91CC\uFF1A\u5DF2\u8BC6\u522B\u7684\u53EF\u70B9\u5F00\u8DF3\u5230\u5BF9\u5E94\u4FBF\u7B7E\uFF0C\u8DF3\u8FC7\u7684\u6807\u7740\u539F\u56E0\uFF0C\u65B9\u4FBF\u4F60\u6838\u5BF9\u6709\u6CA1\u6709\u6F0F\u6D3B\u3002")), emails.length === 0 ? /* @__PURE__ */ React3.createElement("div", { className: "msn-left-empty" }, config.imapHost ? tr("\u8FD8\u6CA1\u6709\u90AE\u4EF6\u8BB0\u5F55\u3002\u70B9\u51FB\u300C\u62C9\u53D6\u90AE\u4EF6\u300D\u62C9\u53D6\u6700\u8FD1\u7684\u90AE\u4EF6\u3002") : tr("\u914D\u7F6E\u90AE\u7BB1\u540E\uFF0C\u8FD9\u91CC\u4F1A\u663E\u793A\u6536\u5230\u7684\u6BCF\u4E00\u5C01\u90AE\u4EF6\u3002")) : emails.map((item) => {
     const note = item.noteId ? noteById.get(item.noteId) : void 0;
+    const showDetail = () => onOpenDetail({
+      id: `log-${item.id}`,
+      threadKey: "",
+      emailSubject: item.subject,
+      emailFrom: item.from,
+      emailFromName: "",
+      emailDate: item.date,
+      messageId: "",
+      folder: "",
+      uid: 0,
+      uidValidity: 0,
+      title: item.subject,
+      description: trServer(item.reason),
+      summary: trServer(item.reason),
+      // 真实正文优先；旧记录没有正文时退回识别原因，至少不会显示空白。
+      emailText: item.body || trServer(item.reason),
+      deadline: "",
+      priority: "low",
+      status: "todo",
+      manualFields: [],
+      hasUpdate: false,
+      latestProgress: "",
+      latestUpdateAt: "",
+      createdAt: item.createdAt,
+      updatedAt: item.createdAt,
+      doneAt: "",
+      rev: 0
+    });
     return /* @__PURE__ */ React3.createElement("div", { className: "msn-log-item", key: item.id }, /* @__PURE__ */ React3.createElement(
       "button",
       {
@@ -2392,33 +2732,7 @@ function LeftRail({
         className: "msn-log-main",
         onClick: () => {
           if (note) onFocusNote(note.id);
-          else onOpenDetail({
-            id: `log-${item.id}`,
-            threadKey: "",
-            emailSubject: item.subject,
-            emailFrom: item.from,
-            emailFromName: "",
-            emailDate: item.date,
-            messageId: "",
-            folder: "",
-            uid: 0,
-            uidValidity: 0,
-            title: item.subject,
-            description: trServer(item.reason),
-            summary: trServer(item.reason),
-            emailText: trServer(item.reason),
-            deadline: "",
-            priority: "low",
-            status: "todo",
-            manualFields: [],
-            hasUpdate: false,
-            latestProgress: "",
-            latestUpdateAt: "",
-            createdAt: item.createdAt,
-            updatedAt: item.createdAt,
-            doneAt: "",
-            rev: 0
-          });
+          else showDetail();
         },
         title: `${item.subject || tr("(\u65E0\u4E3B\u9898)")}
 ${item.from}
@@ -2427,6 +2741,15 @@ ${trServer(item.reason)}`
       },
       /* @__PURE__ */ React3.createElement("div", { className: "msn-log-top" }, /* @__PURE__ */ React3.createElement("span", { className: "msn-log-subject" }, item.subject || tr("(\u65E0\u4E3B\u9898)")), /* @__PURE__ */ React3.createElement("span", { className: `msn-log-tag ${item.action ? "action" : "skip"}` }, item.action ? tr("\u5DF2\u8BC6\u522B") : tr("\u5DF2\u8DF3\u8FC7"))),
       /* @__PURE__ */ React3.createElement("div", { className: "msn-log-meta" }, /* @__PURE__ */ React3.createElement("span", null, item.from || tr("(\u672A\u77E5\u53D1\u4EF6\u4EBA)")), /* @__PURE__ */ React3.createElement("span", null, "\xB7"), /* @__PURE__ */ React3.createElement("span", null, formatDateTime(item.date)), /* @__PURE__ */ React3.createElement("span", null, "\xB7"), /* @__PURE__ */ React3.createElement("span", { className: "msn-log-reason-inline" }, trServer(item.reason)))
+    ), /* @__PURE__ */ React3.createElement(
+      "button",
+      {
+        type: "button",
+        className: `msn-log-full ${item.action ? "action" : "skip"}`,
+        title: item.action ? tr("\u67E5\u770B\u90AE\u4EF6\u5168\u6587\uFF08\u5DF2\u8BC6\u522B\uFF0C\u6838\u5BF9\u4FBF\u7B7E\u5185\u5BB9\uFF09") : tr("\u67E5\u770B\u90AE\u4EF6\u5168\u6587\uFF08\u6838\u5BF9\u662F\u5426\u6709\u6F0F\u6389\u7684\u5F85\u529E\uFF09"),
+        onClick: showDetail
+      },
+      tr("\u5168\u6587")
     ), /* @__PURE__ */ React3.createElement(
       "button",
       {
@@ -2455,10 +2778,10 @@ function ConfigForm({
   boardPanel,
   accountsPanel
 }) {
-  const [form, setForm] = useState(initial);
-  const [testing, setTesting] = useState(false);
-  const [test, setTest] = useState(null);
-  const [notifyEnabled, setNotifyEnabled] = useState(
+  const [form, setForm] = useState2(initial);
+  const [testing, setTesting] = useState2(false);
+  const [test, setTest] = useState2(null);
+  const [notifyEnabled, setNotifyEnabled] = useState2(
     () => window.localStorage.getItem(NOTIFY_KEY) === "1"
   );
   const toggleNotify = async (next) => {
@@ -2572,7 +2895,7 @@ function ConfigForm({
         value: form.llmApiKey,
         onChange: (event) => set("llmApiKey", event.target.value)
       }
-    ))), /* @__PURE__ */ React3.createElement("div", { className: "msn-banner", style: { margin: "0 0 10px" } }, /* @__PURE__ */ React3.createElement(AlertIcon, { size: 14 }), /* @__PURE__ */ React3.createElement("span", { className: "msn-banner-text" }, "\u5F53\u524D\u8BC6\u522B\u65B9\u5F0F\uFF1A", form.llmEnabled && form.llmBaseUrl.trim() ? tr("\u5927\u6A21\u578B\uFF08\u8C03\u7528\u5931\u8D25\u4F1A\u81EA\u52A8\u964D\u7EA7\u4E3A\u89C4\u5219\u6A21\u5F0F\uFF09") : tr("\u89C4\u5219\u6A21\u5F0F"), "\u3002", tr("\u89C4\u5219\u6A21\u5F0F\u6309\u884C\u52A8\u8BCD\uFF08\u8BF7\u3001\u9EBB\u70E6\u3001\u9700\u8981\u3001deadline\u3001\u524D\u5B8C\u6210\u3001\u56DE\u590D\u3001please\u3001ASAP \u7B49\uFF09\u5224\u65AD\u5F85\u529E\uFF0C\u4E0D\u8054\u7F51\u3001\u4E0D\u9700\u8981 Key\u3002"), tr("API Key \u53EA\u4FDD\u5B58\u5728\u672C\u673A SQLite\uFF0C\u4E0D\u4F1A\u4E0A\u4F20\u3002"))), showAutoOpen ? /* @__PURE__ */ React3.createElement("label", { className: "msn-toggle-row", style: { marginTop: 12 } }, /* @__PURE__ */ React3.createElement(
+    ))), /* @__PURE__ */ React3.createElement("div", { className: "msn-banner", style: { margin: "0 0 10px" } }, /* @__PURE__ */ React3.createElement(AlertIcon, { size: 14 }), /* @__PURE__ */ React3.createElement("span", { className: "msn-banner-text" }, tf("\u5F53\u524D\u8BC6\u522B\u65B9\u5F0F\uFF1A{mode}\u3002", { mode: form.llmEnabled && form.llmBaseUrl.trim() ? tr("\u5927\u6A21\u578B\uFF08\u8C03\u7528\u5931\u8D25\u4F1A\u81EA\u52A8\u964D\u7EA7\u4E3A\u89C4\u5219\u6A21\u5F0F\uFF09") : tr("\u89C4\u5219\u6A21\u5F0F") }), tr("\u89C4\u5219\u6A21\u5F0F\u6309\u884C\u52A8\u8BCD\uFF08\u8BF7\u3001\u9EBB\u70E6\u3001\u9700\u8981\u3001deadline\u3001\u524D\u5B8C\u6210\u3001\u56DE\u590D\u3001please\u3001ASAP \u7B49\uFF09\u5224\u65AD\u5F85\u529E\uFF0C\u4E0D\u8054\u7F51\u3001\u4E0D\u9700\u8981 Key\u3002"), tr("API Key \u53EA\u4FDD\u5B58\u5728\u672C\u673A SQLite\uFF0C\u4E0D\u4F1A\u4E0A\u4F20\u3002"))), showAutoOpen ? /* @__PURE__ */ React3.createElement("label", { className: "msn-toggle-row", style: { marginTop: 12 } }, /* @__PURE__ */ React3.createElement(
       "input",
       {
         type: "checkbox",
@@ -2660,7 +2983,7 @@ function SettingsDialog({
 }) {
   const dialogRef = useDialogBehavior(onCancel);
   const accounts = config.accounts ?? [];
-  const [acc, setAcc] = useState({ email: "", imapHost: "", imapPort: "993", password: "" });
+  const [acc, setAcc] = useState2({ email: "", imapHost: "", imapPort: "993", password: "" });
   const setAccField = (key, value) => {
     setAcc((current2) => ({ ...current2, [key]: value }));
   };
@@ -2745,7 +3068,7 @@ function SettingsDialog({
         },
         tr("\u6DFB\u52A0\u8D26\u53F7")
       ))),
-      boardPanel: /* @__PURE__ */ React3.createElement("div", { className: "msn-settings-extra" }, /* @__PURE__ */ React3.createElement("div", { className: "msn-settings-extra-head" }, /* @__PURE__ */ React3.createElement("span", { className: "msn-settings-extra-title" }, tr("\u5361\u7247\u4FBF\u7B7E")), /* @__PURE__ */ React3.createElement("span", { className: "msn-settings-extra-note" }, tr("\u53EA\u8BFB\u5C55\u793A\u5F53\u524D\u751F\u6548\u7684\u8272\u677F\u4E0E\u72B6\u6001\uFF1B\u9700\u8981\u81EA\u5B9A\u4E49\u65F6\u7F16\u8F91\u672C\u673A\u914D\u7F6E\u6587\u4EF6\u7684"), tr("boardNoteColors / boardNoteStatuses \u5B57\u6BB5\u3002"))), /* @__PURE__ */ React3.createElement("div", { className: "msn-settings-row" }, /* @__PURE__ */ React3.createElement("span", { className: "msn-label" }, tr("\u8272\u677F")), /* @__PURE__ */ React3.createElement("div", { className: "msn-swatches" }, boardColors.colors.map((option) => /* @__PURE__ */ React3.createElement(
+      boardPanel: /* @__PURE__ */ React3.createElement("div", { className: "msn-settings-extra" }, /* @__PURE__ */ React3.createElement("div", { className: "msn-settings-extra-head" }, /* @__PURE__ */ React3.createElement("span", { className: "msn-settings-extra-title" }, tr("\u5907\u5FD8\u5F55")), /* @__PURE__ */ React3.createElement("span", { className: "msn-settings-extra-note" }, tr("\u53EA\u8BFB\u5C55\u793A\u5F53\u524D\u751F\u6548\u7684\u8272\u677F\u4E0E\u72B6\u6001\uFF1B\u9700\u8981\u81EA\u5B9A\u4E49\u65F6\u7F16\u8F91\u672C\u673A\u914D\u7F6E\u6587\u4EF6\u7684"), tr("boardNoteColors / boardNoteStatuses \u5B57\u6BB5\u3002"))), /* @__PURE__ */ React3.createElement("div", { className: "msn-settings-row" }, /* @__PURE__ */ React3.createElement("span", { className: "msn-label" }, tr("\u8272\u677F")), /* @__PURE__ */ React3.createElement("div", { className: "msn-swatches" }, boardColors.colors.map((option) => /* @__PURE__ */ React3.createElement(
         "span",
         {
           key: option.key,
@@ -2789,52 +3112,183 @@ var ErrorBoundary = class extends React3.Component {
   }
   render() {
     if (this.state.error) {
-      return /* @__PURE__ */ React3.createElement("div", { className: "msn-crash" }, /* @__PURE__ */ React3.createElement("div", { className: "msn-crash-title" }, tr("\u4FBF\u7B7E\u5899\u9047\u5230\u95EE\u9898")), /* @__PURE__ */ React3.createElement("div", { className: "msn-crash-text" }, "\u6570\u636E\u4ECD\u4FDD\u5B58\u5728\u672C\u673A\uFF0C\u6CA1\u6709\u4E22\u5931\u3002\u9519\u8BEF\u4FE1\u606F\uFF1A", this.state.error.message || tr("\u672A\u77E5\u9519\u8BEF")), /* @__PURE__ */ React3.createElement("button", { type: "button", className: "msn-btn", onClick: () => this.setState({ error: null }) }, tr("\u91CD\u8BD5")));
+      return /* @__PURE__ */ React3.createElement("div", { className: "msn-crash" }, /* @__PURE__ */ React3.createElement("div", { className: "msn-crash-title" }, tr("\u4FBF\u7B7E\u5899\u9047\u5230\u95EE\u9898")), /* @__PURE__ */ React3.createElement("div", { className: "msn-crash-text" }, tf("\u6570\u636E\u4ECD\u4FDD\u5B58\u5728\u672C\u673A\uFF0C\u6CA1\u6709\u4E22\u5931\u3002\u9519\u8BEF\u4FE1\u606F\uFF1A{error}", { error: this.state.error.message || tr("\u672A\u77E5\u9519\u8BEF") })), /* @__PURE__ */ React3.createElement("button", { type: "button", className: "msn-btn", onClick: () => this.setState({ error: null }) }, tr("\u91CD\u8BD5")));
     }
     return this.props.children;
   }
 };
-function App() {
-  const lang = React3.useSyncExternalStore(subscribeLang, getLang, getLang);
-  const [state, setState] = useState(null);
-  const [loading, setLoading] = useState(true);
-  const [fatal, setFatal] = useState("");
-  const [transientError, setTransientError] = useState("");
-  const [busy, setBusy] = useState(null);
-  const [filter, setFilter] = useState("all");
-  const [query, setQuery] = useState("");
-  const [batchMode, setBatchMode] = useState(false);
-  const [selected, setSelected] = useState(/* @__PURE__ */ new Set());
-  const [batchStatus, setBatchStatus] = useState("done");
-  const [leftClosed, setLeftClosed] = useState(true);
-  const [settingsOpen, setSettingsOpen] = useState(false);
-  const [wizardDismissed, setWizardDismissed] = useState(false);
-  const [configError, setConfigError] = useState("");
-  const [expanded, setExpanded] = useState(/* @__PURE__ */ new Set());
-  const [highlights, setHighlights] = useState(/* @__PURE__ */ new Set());
-  const [focused, setFocused] = useState("");
-  const [keyboardId, setKeyboardId] = useState("");
-  const [toast, setToast] = useState(null);
-  const [undos, setUndos] = useState([]);
-  const [, setUndoTick] = useState(0);
-  const [confirm, setConfirm] = useState(null);
-  const [detail, setDetail] = useState(null);
-  const [notesView, setNotesView] = useState("mail");
-  const [boardDialog, setBoardDialog] = useState(null);
-  const [boardBusy, setBoardBusy] = useState(false);
-  const [exportOpen, setExportOpen] = useState(false);
-  const online = useOnline();
-  const [reachable, setReachable] = useState(true);
-  const stateRef = useRef2(null);
-  const gridRef = useRef2(null);
+function BoardNotesApp({ hideBrandTitle } = {}) {
+  React3.useSyncExternalStore(subscribeLang, getLang, getLang);
+  const [state, setState] = useState2(null);
+  const [loading, setLoading] = useState2(true);
+  const [fatal, setFatal] = useState2("");
+  const [busy, setBusy] = useState2(false);
+  const [dialog, setDialog] = useState2(null);
+  const [confirm, setConfirm] = useState2(null);
+  const [toast, setToast] = useState2(null);
+  const stateRef = useRef3(null);
+  const gridRef = useRef3(null);
   const columns = useColumns(gridRef);
+  stateRef.current = state;
+  const palette = resolveBoardColors(state?.boardNoteColors);
+  const statuses = resolveBoardStatuses(state?.boardNoteStatuses);
+  const notify2 = useCallback((text, kind = "info") => {
+    setToast({ text, kind, id: Date.now() });
+  }, []);
+  useEffect2(() => {
+    if (!toast) return;
+    const timer = window.setTimeout(() => setToast(null), 3600);
+    return () => window.clearTimeout(timer);
+  }, [toast]);
+  const refresh = useCallback(async (silent = true) => {
+    try {
+      const current2 = stateRef.current;
+      const next = await getState(current2?.rev);
+      if (next) {
+        setState(next);
+        setFatal("");
+      }
+    } catch (error) {
+      if (!silent || !stateRef.current) setFatal(errorText(error));
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+  useEffect2(() => {
+    void refresh(false);
+  }, [refresh]);
+  useEffect2(() => {
+    const timer = window.setInterval(() => {
+      if (document.hidden || busy) return;
+      void refresh(true);
+    }, 15e3);
+    return () => window.clearInterval(timer);
+  }, [refresh, busy]);
+  const applyState = (next) => {
+    setState(next);
+    setFatal("");
+  };
+  const doSave = async (input) => {
+    const initial = dialog?.initial;
+    const next = initial ? await updateBoardNote(initial.id, { ...input, status: input.status }) : await addBoardNote(input);
+    applyState(next);
+    notify2(initial ? tr("\u5907\u5FD8\u5F55\u5DF2\u66F4\u65B0") : tr("\u5907\u5FD8\u5F55\u5DF2\u6DFB\u52A0"));
+  };
+  const doPatch = (id, patch, message) => {
+    setBusy(true);
+    void updateBoardNote(id, patch).then((next) => {
+      applyState(next);
+      notify2(message);
+    }).catch((error) => notify2(errorText(error), "error")).finally(() => setBusy(false));
+  };
+  const doSaveContent = async (id, nextContent) => {
+    const content = nextContent.trim();
+    if (!content) {
+      notify2(tr("\u5907\u5FD8\u5F55\u5185\u5BB9\u4E0D\u80FD\u4E3A\u7A7A"), "error");
+      return false;
+    }
+    const current2 = (state?.boardNotes ?? []).find((item) => item.id === id);
+    if (current2 && current2.content === content) return true;
+    setBusy(true);
+    try {
+      const next = await updateBoardNote(id, { content });
+      applyState(next);
+      notify2(tr("\u5907\u5FD8\u5F55\u5DF2\u66F4\u65B0"));
+      return true;
+    } catch (error) {
+      notify2(errorText(error), "error");
+      return false;
+    } finally {
+      setBusy(false);
+    }
+  };
+  const doDelete = (note) => {
+    setConfirm({
+      title: tr("\u5220\u9664\u5907\u5FD8\u5F55\uFF1F"),
+      text: tf("\u300C{excerpt}\u300D\u5C06\u88AB\u5220\u9664\uFF0C\u6B64\u64CD\u4F5C\u4E0D\u53EF\u64A4\u9500\u3002", { excerpt: boardExcerpt(note.content) }),
+      onConfirm: () => {
+        setConfirm(null);
+        setBusy(true);
+        void deleteBoardNote(note.id).then((next) => {
+          applyState(next);
+          notify2(tr("\u5907\u5FD8\u5F55\u5DF2\u5220\u9664"));
+        }).catch((error) => notify2(errorText(error), "error")).finally(() => setBusy(false));
+      }
+    });
+  };
+  if (loading && !state) {
+    return /* @__PURE__ */ React3.createElement("div", { className: "msn-root" }, /* @__PURE__ */ React3.createElement("div", { className: "msn-loading" }, /* @__PURE__ */ React3.createElement(Spinner, null), tr("\u6B63\u5728\u52A0\u8F7D\u5907\u5FD8\u5F55\u2026")));
+  }
+  if (!state && fatal) {
+    return /* @__PURE__ */ React3.createElement("div", { className: "msn-root" }, /* @__PURE__ */ React3.createElement("div", { className: "msn-error-screen" }, /* @__PURE__ */ React3.createElement(AlertIcon, { size: 28 }), /* @__PURE__ */ React3.createElement("div", { className: "title" }, tr("\u5907\u5FD8\u5F55\u52A0\u8F7D\u5931\u8D25")), /* @__PURE__ */ React3.createElement("div", { className: "detail" }, fatal), /* @__PURE__ */ React3.createElement("button", { type: "button", className: "msn-btn primary", onClick: () => void refresh(false) }, /* @__PURE__ */ React3.createElement(SyncIcon, { size: 14 }), tr("\u91CD\u8BD5"))));
+  }
+  if (!state) {
+    return /* @__PURE__ */ React3.createElement("div", { className: "msn-root" }, /* @__PURE__ */ React3.createElement("div", { className: "msn-loading" }, tr("\u6B63\u5728\u7B49\u5F85\u672C\u5730\u670D\u52A1\u2026")));
+  }
+  return /* @__PURE__ */ React3.createElement("div", { className: "msn-root" }, /* @__PURE__ */ React3.createElement("header", { className: "msn-topbar" }, /* @__PURE__ */ React3.createElement("div", { className: "msn-brand" }, /* @__PURE__ */ React3.createElement("span", { className: "msn-brand-mark" }, /* @__PURE__ */ React3.createElement(NoteIcon, { size: 19 })), /* @__PURE__ */ React3.createElement("div", { className: "msn-brand-text" }, hideBrandTitle ? null : /* @__PURE__ */ React3.createElement("div", { className: "msn-brand-title" }, tr("\u5907\u5FD8\u5F55")), /* @__PURE__ */ React3.createElement("div", { className: "msn-brand-sub" }, /* @__PURE__ */ React3.createElement("span", null, tf("\u5171 {n} \u5F20\u5361\u7247", { n: (state.boardNotes ?? []).length }))))), /* @__PURE__ */ React3.createElement("div", { className: "msn-topbar-spacer" })), /* @__PURE__ */ React3.createElement("div", { className: "msn-notes" }, /* @__PURE__ */ React3.createElement("div", { className: "msn-notes-main", ref: gridRef }, /* @__PURE__ */ React3.createElement(
+    BoardNotesView,
+    {
+      notes: state.boardNotes ?? [],
+      colors: palette.colors,
+      colorsLocked: palette.locked,
+      statuses,
+      busy,
+      columns,
+      onAdd: () => setDialog({}),
+      onUpdateColor: (id, color) => doPatch(id, { color }, tr("\u989C\u8272\u5DF2\u66F4\u65B0")),
+      onUpdateStatus: (id, status) => doPatch(id, { status }, tr("\u72B6\u6001\u5DF2\u66F4\u65B0")),
+      onSaveContent: doSaveContent,
+      onDelete: doDelete
+    }
+  ))), dialog ? /* @__PURE__ */ React3.createElement(
+    BoardNoteDialog,
+    {
+      initial: dialog.initial,
+      colors: palette.colors,
+      colorsLocked: palette.locked,
+      statuses,
+      onSave: doSave,
+      onClose: () => setDialog(null),
+      onToast: notify2
+    }
+  ) : null, confirm ? /* @__PURE__ */ React3.createElement(ConfirmDialog, { confirm, onCancel: () => setConfirm(null) }) : null, toast ? /* @__PURE__ */ React3.createElement("div", { className: `msn-toast ${toast.kind === "error" ? "error" : ""}`, role: "status" }, toast.text) : null);
+}
+function App({ hideBrandTitle } = {}) {
+  React3.useSyncExternalStore(subscribeLang, getLang, getLang);
+  const [state, setState] = useState2(null);
+  const [loading, setLoading] = useState2(true);
+  const [fatal, setFatal] = useState2("");
+  const [transientError, setTransientError] = useState2("");
+  const [busy, setBusy] = useState2(null);
+  const [filter, setFilter] = useState2("all");
+  const [query, setQuery] = useState2("");
+  const [batchMode, setBatchMode] = useState2(false);
+  const [selected, setSelected] = useState2(/* @__PURE__ */ new Set());
+  const [batchStatus, setBatchStatus] = useState2("done");
+  const [leftClosed, setLeftClosed] = useState2(true);
+  const [settingsOpen, setSettingsOpen] = useState2(false);
+  const [wizardDismissed, setWizardDismissed] = useState2(false);
+  const [configError, setConfigError] = useState2("");
+  const [expanded, setExpanded] = useState2(/* @__PURE__ */ new Set());
+  const [highlights, setHighlights] = useState2(/* @__PURE__ */ new Set());
+  const [focused, setFocused] = useState2("");
+  const [keyboardId, setKeyboardId] = useState2("");
+  const [toast, setToast] = useState2(null);
+  const [undos, setUndos] = useState2([]);
+  const [, setUndoTick] = useState2(0);
+  const [confirm, setConfirm] = useState2(null);
+  const [detail, setDetail] = useState2(null);
+  const [exportOpen, setExportOpen] = useState2(false);
+  const online = useOnline();
+  const [reachable, setReachable] = useState2(true);
+  const stateRef = useRef3(null);
   const boardPalette = resolveBoardColors(state?.boardNoteColors);
   const boardStatuses = resolveBoardStatuses(state?.boardNoteStatuses);
-  const highlightTimer = useRef2(null);
-  const previousLatest = useRef2(/* @__PURE__ */ new Map());
-  const knownNoteIds = useRef2(null);
+  const highlightTimer = useRef3(null);
+  const previousLatest = useRef3(/* @__PURE__ */ new Map());
+  const knownNoteIds = useRef3(null);
   stateRef.current = state;
-  const notify = useCallback((text, kind = "info") => {
+  const notify2 = useCallback((text, kind = "info") => {
     setToast({ text, kind, id: Date.now() });
   }, []);
   useEffect2(() => {
@@ -2930,11 +3384,11 @@ function App() {
     try {
       const next = await action();
       if (next) applyState(next);
-      if (success) notify(success);
+      if (success) notify2(success);
     } catch (error) {
       const stale = error.state;
       if (stale) applyState(stale);
-      notify(errorText(error), "error");
+      notify2(errorText(error), "error");
     } finally {
       setBusy(null);
     }
@@ -2950,12 +3404,12 @@ function App() {
       await refresh(true, true);
       if (result.ok) {
         const cap = result.remaining > 0 ? tf("\uFF1B\u53E6\u6709 {n} \u5C01\u672A\u5904\u7406\uFF08\u8FBE\u5355\u6B21\u4E0A\u9650\uFF09", { n: result.remaining }) : "";
-        notify(tf("\u62C9\u53D6\u5B8C\u6210\uFF1A\u65B0\u589E {created} \u5F20\uFF0C\u8DF3\u8FC7 {skipped} \u5C01{cap}", { created: result.created, skipped: result.skipped, cap }));
+        notify2(tf("\u62C9\u53D6\u5B8C\u6210\uFF1A\u65B0\u589E {created} \u5F20\uFF0C\u8DF3\u8FC7 {skipped} \u5C01{cap}", { created: result.created, skipped: result.skipped, cap }));
       } else {
-        notify(result.error || tr("\u62C9\u53D6\u5931\u8D25"), "error");
+        notify2(result.error || tr("\u62C9\u53D6\u5931\u8D25"), "error");
       }
     } catch (error) {
-      notify(errorText(error), "error");
+      notify2(errorText(error), "error");
     } finally {
       setBusy(null);
     }
@@ -2967,9 +3421,9 @@ function App() {
         boardNoteStatuses: DEFAULT_BOARD_STATUSES
       });
       applyState(next);
-      notify(tr("\u5361\u7247\u4FBF\u7B7E\u8272\u677F\u4E0E\u72B6\u6001\u5DF2\u6062\u590D\u9ED8\u8BA4"));
+      notify2(tr("\u5907\u5FD8\u5F55\u8272\u677F\u4E0E\u72B6\u6001\u5DF2\u6062\u590D\u9ED8\u8BA4"));
     } catch (error) {
-      notify(errorText(error), "error");
+      notify2(errorText(error), "error");
     }
   };
   const doSaveConfig = async (form) => {
@@ -2994,7 +3448,7 @@ function App() {
       setSettingsOpen(false);
       setWizardDismissed(true);
       window.localStorage.setItem("msn:auto-open", form.autoOpen ? "1" : "0");
-      notify(tr("\u914D\u7F6E\u5DF2\u4FDD\u5B58\uFF0C\u70B9\u300C\u62C9\u53D6\u90AE\u4EF6\u300D\u5F00\u59CB\u5BFC\u5165"));
+      notify2(tr("\u914D\u7F6E\u5DF2\u4FDD\u5B58\uFF0C\u70B9\u300C\u62C9\u53D6\u90AE\u4EF6\u300D\u5F00\u59CB\u5BFC\u5165"));
     } catch (error) {
       setConfigError(errorText(error));
     } finally {
@@ -3017,8 +3471,8 @@ function App() {
       llmModel: form.llmModel.trim(),
       llmApiKey: form.llmApiKey.trim() || void 0
     });
-    if (result.ok) notify(result.message || tr("\u8FDE\u63A5\u6210\u529F"));
-    else notify(result.error || tr("\u8FDE\u63A5\u5931\u8D25"), "error");
+    if (result.ok) notify2(result.message || tr("\u8FDE\u63A5\u6210\u529F"));
+    else notify2(result.error || tr("\u8FDE\u63A5\u5931\u8D25"), "error");
   };
   const doSeedDemo = async () => {
     setBusy("demo");
@@ -3027,9 +3481,9 @@ function App() {
       applyState(next);
       setWizardDismissed(true);
       setSettingsOpen(false);
-      notify(tr("\u793A\u4F8B\u4FBF\u7B7E\u5DF2\u751F\u6210\uFF0C\u53EF\u4EE5\u76F4\u63A5\u4F53\u9A8C"));
+      notify2(tr("\u793A\u4F8B\u4FBF\u7B7E\u5DF2\u751F\u6210\uFF0C\u53EF\u4EE5\u76F4\u63A5\u4F53\u9A8C"));
     } catch (error) {
-      notify(errorText(error), "error");
+      notify2(errorText(error), "error");
     } finally {
       setBusy(null);
     }
@@ -3039,9 +3493,9 @@ function App() {
     try {
       const next = await resetDemo();
       applyState(next);
-      notify(tr("\u793A\u4F8B\u4FBF\u7B7E\u5DF2\u6E05\u7406"));
+      notify2(tr("\u793A\u4F8B\u4FBF\u7B7E\u5DF2\u6E05\u7406"));
     } catch (error) {
-      notify(errorText(error), "error");
+      notify2(errorText(error), "error");
     } finally {
       setBusy(null);
     }
@@ -3054,9 +3508,9 @@ function App() {
       applyState(next);
       setSettingsOpen(false);
       setWizardDismissed(false);
-      notify(tr("\u5DF2\u65AD\u5F00\u90AE\u7BB1\u5E76\u6E05\u7A7A\u672C\u5730\u6570\u636E"));
+      notify2(tr("\u5DF2\u65AD\u5F00\u90AE\u7BB1\u5E76\u6E05\u7A7A\u672C\u5730\u6570\u636E"));
     } catch (error) {
-      notify(errorText(error), "error");
+      notify2(errorText(error), "error");
     } finally {
       setBusy(null);
     }
@@ -3065,9 +3519,9 @@ function App() {
     setBusy("accounts");
     try {
       applyState(await addAccount(input));
-      notify(tr("\u5DF2\u6DFB\u52A0\u8D26\u53F7\uFF0C\u4E0B\u6B21\u540C\u6B65\u4F1A\u4E00\u8D77\u62C9\u53D6"));
+      notify2(tr("\u5DF2\u6DFB\u52A0\u8D26\u53F7\uFF0C\u4E0B\u6B21\u540C\u6B65\u4F1A\u4E00\u8D77\u62C9\u53D6"));
     } catch (error) {
-      notify(errorText(error), "error");
+      notify2(errorText(error), "error");
     } finally {
       setBusy(null);
     }
@@ -3077,9 +3531,9 @@ function App() {
     setBusy("accounts");
     try {
       applyState(await removeAccount(id));
-      notify(tr("\u5DF2\u79FB\u9664\u8D26\u53F7"));
+      notify2(tr("\u5DF2\u79FB\u9664\u8D26\u53F7"));
     } catch (error) {
-      notify(errorText(error), "error");
+      notify2(errorText(error), "error");
     } finally {
       setBusy(null);
     }
@@ -3110,13 +3564,13 @@ function App() {
       }
       const next = await getState();
       if (next) applyState(next);
-      notify(tf("\u5DF2\u5C06 {n} \u5F20\u4FBF\u7B7E\u6539\u4E3A\u300C{status}\u300D", { n: changed, status: statusLabel(status) }));
+      notify2(tf("\u5DF2\u5C06 {n} \u5F20\u4FBF\u7B7E\u6539\u4E3A\u300C{status}\u300D", { n: changed, status: statusLabel(status) }));
       setSelected(/* @__PURE__ */ new Set());
       setBatchMode(false);
     } catch (error) {
       const stale = error.state;
       if (stale) applyState(stale);
-      notify(errorText(error), "error");
+      notify2(errorText(error), "error");
     } finally {
       setBusy(null);
     }
@@ -3144,9 +3598,9 @@ function App() {
                 { id: note.id, title: note.title, until: Date.now() + 5e3 }
               ].slice(-3)
             );
-            notify(tr("\u4FBF\u7B7E\u5DF2\u5220\u9664"));
+            notify2(tr("\u4FBF\u7B7E\u5DF2\u5220\u9664"));
           } catch (error) {
-            notify(errorText(error), "error");
+            notify2(errorText(error), "error");
           } finally {
             setBusy(null);
           }
@@ -3179,33 +3633,6 @@ function App() {
       }
     });
   };
-  const doSaveBoardNote = async (input) => {
-    const initial = boardDialog?.initial;
-    const next = initial ? await updateBoardNote(initial.id, { ...input, status: input.status }) : await addBoardNote(input);
-    applyState(next);
-    notify(initial ? tr("\u5361\u7247\u4FBF\u7B7E\u5DF2\u66F4\u65B0") : tr("\u5361\u7247\u4FBF\u7B7E\u5DF2\u6DFB\u52A0"));
-  };
-  const doBoardPatch = (id, patch, message) => {
-    setBoardBusy(true);
-    void updateBoardNote(id, patch).then((next) => {
-      applyState(next);
-      notify(message);
-    }).catch((error) => notify(errorText(error), "error")).finally(() => setBoardBusy(false));
-  };
-  const doDeleteBoardNote = (note) => {
-    setConfirm({
-      title: tr("\u5220\u9664\u5361\u7247\u4FBF\u7B7E\uFF1F"),
-      text: tf("\u300C{excerpt}\u300D\u5C06\u88AB\u5220\u9664\uFF0C\u6B64\u64CD\u4F5C\u4E0D\u53EF\u64A4\u9500\u3002", { excerpt: boardExcerpt(note.content) }),
-      onConfirm: () => {
-        setConfirm(null);
-        setBoardBusy(true);
-        void deleteBoardNote(note.id).then((next) => {
-          applyState(next);
-          notify(tr("\u5361\u7247\u4FBF\u7B7E\u5DF2\u5220\u9664"));
-        }).catch((error) => notify(errorText(error), "error")).finally(() => setBoardBusy(false));
-      }
-    });
-  };
   const focusNote = (id) => {
     setFilter("all");
     setFocused(id);
@@ -3228,11 +3655,11 @@ function App() {
   const active = state?.notes ?? [];
   const done = state?.doneNotes ?? [];
   const configured = Boolean(state?.config.imapHost && state?.config.email);
-  const visible = useMemo(
+  const visible = useMemo2(
     () => active.filter((note) => matchesFilter(note, filter === "done" ? "all" : filter) && matchesQuery(note, query)),
     [active, filter, query]
   );
-  const visibleDone = useMemo(
+  const visibleDone = useMemo2(
     () => done.filter((note) => matchesQuery(note, query)).sort((a, b) => b.doneAt.localeCompare(a.doneAt)),
     [done, query]
   );
@@ -3293,14 +3720,14 @@ function App() {
     return /* @__PURE__ */ React3.createElement("div", { className: "msn-root" }, /* @__PURE__ */ React3.createElement("div", { className: "msn-loading" }, tr("\u6B63\u5728\u7B49\u5F85\u672C\u5730\u670D\u52A1\u2026")));
   }
   const showOnboarding = !state.config.onboarded && !wizardDismissed;
-  return /* @__PURE__ */ React3.createElement("div", { className: "msn-root" }, /* @__PURE__ */ React3.createElement("header", { className: "msn-topbar" }, /* @__PURE__ */ React3.createElement("div", { className: "msn-brand" }, /* @__PURE__ */ React3.createElement("span", { className: "msn-brand-mark" }, /* @__PURE__ */ React3.createElement(NoteIcon, { size: 19 })), /* @__PURE__ */ React3.createElement("div", { className: "msn-brand-text" }, /* @__PURE__ */ React3.createElement("div", { className: "msn-brand-title" }, tr("\u90AE\u4EF6\u4FBF\u7B7E")), /* @__PURE__ */ React3.createElement("div", { className: "msn-brand-sub" }, /* @__PURE__ */ React3.createElement(StatusPill, { sync: state.sync, online, reachable }), /* @__PURE__ */ React3.createElement("span", null, tr("\u6765\u6E90\uFF1AIMAP \u90AE\u7BB1"))))), /* @__PURE__ */ React3.createElement("div", { className: "msn-topbar-spacer" }), /* @__PURE__ */ React3.createElement(
+  return /* @__PURE__ */ React3.createElement("div", { className: "msn-root" }, /* @__PURE__ */ React3.createElement("header", { className: "msn-topbar" }, /* @__PURE__ */ React3.createElement("div", { className: "msn-brand" }, /* @__PURE__ */ React3.createElement("span", { className: "msn-brand-mark" }, /* @__PURE__ */ React3.createElement(NoteIcon, { size: 19 })), /* @__PURE__ */ React3.createElement("div", { className: "msn-brand-text" }, hideBrandTitle ? null : /* @__PURE__ */ React3.createElement("div", { className: "msn-brand-title" }, tr("\u90AE\u4EF6\u4FBF\u7B7E")), /* @__PURE__ */ React3.createElement("div", { className: "msn-brand-sub" }, /* @__PURE__ */ React3.createElement(StatusPill, { sync: state.sync, online, reachable }), /* @__PURE__ */ React3.createElement("span", null, tr("\u6765\u6E90\uFF1AIMAP \u90AE\u7BB1"))))), /* @__PURE__ */ React3.createElement("div", { className: "msn-topbar-spacer" }), /* @__PURE__ */ React3.createElement(
     "span",
     {
       className: `msn-mode-chip ${state.sync.extractMode === "llm" && !state.sync.llmFallback ? "ai" : "rule"}`,
       title: state.sync.llmFallback ? tr("\u6700\u8FD1\u4E00\u6B21\u540C\u6B65\u4E2D\u5927\u6A21\u578B\u8C03\u7528\u5931\u8D25\uFF0C\u5DF2\u81EA\u52A8\u964D\u7EA7\u4E3A\u89C4\u5219\u6A21\u5F0F\uFF1B\u8BF7\u68C0\u67E5 API \u5730\u5740 / Key \u6216\u7A0D\u540E\u91CD\u8BD5") : state.sync.extractMode === "llm" ? tr("\u5F53\u524D\u4F7F\u7528\u5927\u6A21\u578B\u8BC6\u522B\u5F85\u529E\uFF1B\u8C03\u7528\u5931\u8D25\u65F6\u81EA\u52A8\u964D\u7EA7\u4E3A\u89C4\u5219\u6A21\u5F0F") : tr("\u5F53\u524D\u4F7F\u7528\u89C4\u5219\u6A21\u5F0F\uFF1A\u6309\u884C\u52A8\u8BCD\uFF08\u8BF7\u3001\u9EBB\u70E6\u3001\u9700\u8981\u3001reply\u3001deadline \u7B49\uFF09\u8BC6\u522B\u5F85\u529E\uFF0C\u4E0D\u8C03\u7528\u5927\u6A21\u578B")
     },
     state.sync.extractMode === "llm" && !state.sync.llmFallback ? /* @__PURE__ */ React3.createElement(SparkIcon, { size: 11 }) : /* @__PURE__ */ React3.createElement(AlertIcon, { size: 11 }),
-    state.sync.llmFallback ? tr("\u6700\u8FD1\u4E00\u6B21\u540C\u6B65\u4E2D\u5927\u6A21\u578B\u8C03\u7528\u5931\u8D25\uFF0C\u5DF2\u81EA\u52A8\u964D\u7EA7\u4E3A\u89C4\u5219\u6A21\u5F0F\uFF1B\u8BF7\u68C0\u67E5 API \u5730\u5740 / Key \u6216\u7A0D\u540E\u91CD\u8BD5") : state.sync.extractMode === "llm" ? tr("\u5F53\u524D\u4F7F\u7528\u5927\u6A21\u578B\u8BC6\u522B\u5F85\u529E\uFF1B\u8C03\u7528\u5931\u8D25\u65F6\u81EA\u52A8\u964D\u7EA7\u4E3A\u89C4\u5219\u6A21\u5F0F") : tr("\u5F53\u524D\u4F7F\u7528\u89C4\u5219\u6A21\u5F0F\uFF1A\u6309\u884C\u52A8\u8BCD\uFF08\u8BF7\u3001\u9EBB\u70E6\u3001\u9700\u8981\u3001reply\u3001deadline \u7B49\uFF09\u8BC6\u522B\u5F85\u529E\uFF0C\u4E0D\u8C03\u7528\u5927\u6A21\u578B")
+    /* @__PURE__ */ React3.createElement("span", { className: "msn-mode-chip-text" }, state.sync.llmFallback ? tr("\u89C4\u5219\u6A21\u5F0F\uFF08\u964D\u7EA7\uFF09") : state.sync.extractMode === "llm" ? tr("\u5927\u6A21\u578B\u8BC6\u522B") : tr("\u89C4\u5219\u6A21\u5F0F"))
   ), /* @__PURE__ */ React3.createElement("div", { className: "msn-toolbar" }, /* @__PURE__ */ React3.createElement(
     "button",
     {
@@ -3335,16 +3762,6 @@ function App() {
     {
       type: "button",
       className: "msn-btn icon",
-      onClick: () => setLang(lang === "zh" ? "en" : "zh"),
-      title: lang === "zh" ? "Switch to English" : tr("\u5207\u6362\u4E3A\u4E2D\u6587"),
-      "aria-label": lang === "zh" ? "Switch to English" : tr("\u5207\u6362\u4E3A\u4E2D\u6587")
-    },
-    /* @__PURE__ */ React3.createElement("span", { className: "msn-lang-label" }, lang === "zh" ? "EN" : tr("\u4E2D\u6587"))
-  ), /* @__PURE__ */ React3.createElement(
-    "button",
-    {
-      type: "button",
-      className: "msn-btn icon",
       onClick: () => {
         setConfigError("");
         setSettingsOpen(true);
@@ -3371,27 +3788,7 @@ function App() {
       onOpenDetail: setDetail,
       onDeleteEmail: doDeleteEmail
     }
-  ), /* @__PURE__ */ React3.createElement("section", { className: "msn-notes" }, /* @__PURE__ */ React3.createElement("div", { className: "msn-notes-head" }, /* @__PURE__ */ React3.createElement("div", { className: "msn-notes-head-content" }, /* @__PURE__ */ React3.createElement("div", { className: "msn-notes-title-row" }, /* @__PURE__ */ React3.createElement("div", { className: "msn-notes-title" }, notesView === "mail" ? tr("\u90AE\u4EF6\u5F85\u529E") : tr("\u5361\u7247\u4FBF\u7B7E"), " ", /* @__PURE__ */ React3.createElement("small", null, notesView === "mail" ? tf("{n} \u5F20\u5F85\u5904\u7406", { n: totalActive }) : tf("{n} \u5F20\u5361\u7247", { n: (state.boardNotes ?? []).length }))), /* @__PURE__ */ React3.createElement("div", { className: "msn-segmented tab", role: "tablist", "aria-label": tr("\u4FBF\u7B7E\u89C6\u56FE") }, /* @__PURE__ */ React3.createElement(
-    "button",
-    {
-      type: "button",
-      role: "tab",
-      "aria-selected": notesView === "mail",
-      className: notesView === "mail" ? "active" : "",
-      onClick: () => setNotesView("mail")
-    },
-    tr("\u90AE\u4EF6\u5F85\u529E")
-  ), /* @__PURE__ */ React3.createElement(
-    "button",
-    {
-      type: "button",
-      role: "tab",
-      "aria-selected": notesView === "board",
-      className: notesView === "board" ? "active" : "",
-      onClick: () => setNotesView("board")
-    },
-    tr("\u5361\u7247\u4FBF\u7B7E")
-  ))), notesView === "mail" ? /* @__PURE__ */ React3.createElement(React3.Fragment, null, /* @__PURE__ */ React3.createElement("div", { className: "msn-filter", role: "tablist", "aria-label": tr("\u72B6\u6001\u7B5B\u9009") }, [
+  ), /* @__PURE__ */ React3.createElement("section", { className: "msn-notes" }, /* @__PURE__ */ React3.createElement("div", { className: "msn-notes-head" }, /* @__PURE__ */ React3.createElement("div", { className: "msn-notes-head-content" }, /* @__PURE__ */ React3.createElement("div", { className: "msn-notes-title-row" }, /* @__PURE__ */ React3.createElement("div", { className: "msn-notes-title" }, tr("\u90AE\u4EF6\u5F85\u529E"), " ", /* @__PURE__ */ React3.createElement("small", null, tf("{n} \u5F20\u5F85\u5904\u7406", { n: totalActive })))), /* @__PURE__ */ React3.createElement(React3.Fragment, null, /* @__PURE__ */ React3.createElement("div", { className: "msn-filter", role: "tablist", "aria-label": tr("\u72B6\u6001\u7B5B\u9009") }, [
     ["all", tr("\u5168\u90E8"), totalActive],
     ["todo", tr("\u5F85\u529E"), state.stats.todo],
     ["in_progress", tr("\u8FDB\u884C\u4E2D"), state.stats.in_progress],
@@ -3431,25 +3828,7 @@ function App() {
       }
     },
     batchMode ? tr("\u9000\u51FA\u6279\u91CF") : tr("\u6279\u91CF\u64CD\u4F5C")
-  )) : null)), notesView === "board" ? (
-    /* 卡片便签视图：与邮件便签互斥展示，数据也来自不同表。 */
-    /* @__PURE__ */ React3.createElement("div", { className: "msn-notes-main", ref: gridRef }, /* @__PURE__ */ React3.createElement(
-      BoardNotesView,
-      {
-        notes: state.boardNotes ?? [],
-        colors: boardPalette.colors,
-        colorsLocked: boardPalette.locked,
-        statuses: boardStatuses,
-        busy: boardBusy,
-        columns,
-        onAdd: () => setBoardDialog({}),
-        onUpdateColor: (id, color) => doBoardPatch(id, { color }, tr("\u989C\u8272\u5DF2\u66F4\u65B0")),
-        onUpdateStatus: (id, status) => doBoardPatch(id, { status }, tr("\u72B6\u6001\u5DF2\u66F4\u65B0")),
-        onEdit: (note) => setBoardDialog({ initial: note }),
-        onDelete: doDeleteBoardNote
-      }
-    ))
-  ) : /* @__PURE__ */ React3.createElement("div", { className: "msn-notes-main", ref: gridRef }, /* @__PURE__ */ React3.createElement("div", { className: "msn-banners", style: { margin: "-14px -14px 14px" } }, offline ? /* @__PURE__ */ React3.createElement("div", { className: "msn-banner offline" }, /* @__PURE__ */ React3.createElement(WifiOffIcon, { size: 14 }), /* @__PURE__ */ React3.createElement("span", { className: "msn-banner-text" }, tr("\u5F53\u524D\u79BB\u7EBF\uFF1A\u5386\u53F2\u4FBF\u7B7E\u4ECD\u53EF\u67E5\u770B\u548C\u7F16\u8F91\u3002\u7F51\u7EDC\u6216\u672C\u5730\u670D\u52A1\u6062\u590D\u540E\u5373\u53EF\u91CD\u65B0\u62C9\u53D6\u90AE\u4EF6\u3002"))) : null, !offline && state.sync.sourceOk === false ? /* @__PURE__ */ React3.createElement("div", { className: "msn-banner error" }, /* @__PURE__ */ React3.createElement(AlertIcon, { size: 14 }), /* @__PURE__ */ React3.createElement("span", { className: "msn-banner-text" }, configured ? tf("\u90AE\u4EF6\u540C\u6B65\u5931\u8D25\uFF1A{error}", { error: trServer(state.sync.lastError) || tr("\u8BF7\u68C0\u67E5\u90AE\u7BB1\u914D\u7F6E\u540E\u91CD\u8BD5") }) : tr("\u5C1A\u672A\u914D\u7F6E\u90AE\u7BB1\uFF1A\u8BF7\u5728\u8BBE\u7F6E\u91CC\u586B\u5199 IMAP \u670D\u52A1\u5668\u548C\u5E94\u7528\u4E13\u7528\u5BC6\u7801")), /* @__PURE__ */ React3.createElement("button", { type: "button", className: "msn-btn small", onClick: () => setSettingsOpen(true) }, tr("\u53BB\u8BBE\u7F6E"))) : null, transientError ? /* @__PURE__ */ React3.createElement("div", { className: "msn-banner error" }, /* @__PURE__ */ React3.createElement(AlertIcon, { size: 14 }), /* @__PURE__ */ React3.createElement("span", { className: "msn-banner-text" }, tf("\u672C\u5730\u670D\u52A1\u6682\u65F6\u4E0D\u53EF\u8FBE\uFF1A{error}", { error: transientError })), /* @__PURE__ */ React3.createElement("button", { type: "button", className: "msn-btn small", onClick: () => void refresh(true, true) }, tr("\u91CD\u8BD5"))) : null, state.sync.lastError && state.sync.sourceOk ? /* @__PURE__ */ React3.createElement("div", { className: "msn-banner error" }, /* @__PURE__ */ React3.createElement(AlertIcon, { size: 14 }), /* @__PURE__ */ React3.createElement("span", { className: "msn-banner-text" }, trServer(state.sync.lastError))) : null), batchMode && notesView === "mail" ? /* @__PURE__ */ React3.createElement("div", { className: "msn-batch-bar" }, /* @__PURE__ */ React3.createElement("span", null, "\u5DF2\u9009 ", selected.size, " \u5F20"), /* @__PURE__ */ React3.createElement("button", { type: "button", className: "msn-btn small", onClick: () => setSelected(new Set(visible.map((n) => n.id))), disabled: busy !== null }, tr("\u5168\u9009\u672C\u9875")), /* @__PURE__ */ React3.createElement("button", { type: "button", className: "msn-btn small", onClick: () => setSelected(/* @__PURE__ */ new Set()), disabled: busy !== null || selected.size === 0 }, tr("\u6E05\u7A7A")), /* @__PURE__ */ React3.createElement("span", { className: "msn-notes-spacer" }), /* @__PURE__ */ React3.createElement("select", { className: "msn-select", style: { width: 96 }, value: batchStatus, onChange: (event) => setBatchStatus(event.target.value), "aria-label": tr("\u6279\u91CF\u76EE\u6807\u72B6\u6001") }, /* @__PURE__ */ React3.createElement("option", { value: "todo" }, tr("\u5F85\u529E")), /* @__PURE__ */ React3.createElement("option", { value: "in_progress" }, tr("\u8FDB\u884C\u4E2D")), /* @__PURE__ */ React3.createElement("option", { value: "done" }, tr("\u5DF2\u5B8C\u6210"))), /* @__PURE__ */ React3.createElement("button", { type: "button", className: "msn-btn primary small", onClick: () => void doBatchStatus(batchStatus), disabled: busy !== null || selected.size === 0 }, tr("\u5E94\u7528"))) : null, visible.length === 0 ? query || filter !== "all" ? /* @__PURE__ */ React3.createElement("div", { className: "msn-empty", style: { minHeight: 200 } }, /* @__PURE__ */ React3.createElement(SearchIcon, { size: 24 }), /* @__PURE__ */ React3.createElement("div", { className: "msn-empty-title" }, tr("\u6CA1\u6709\u5339\u914D\u7684\u4FBF\u7B7E")), /* @__PURE__ */ React3.createElement("div", { className: "msn-empty-text" }, tr("\u8BD5\u8BD5\u5207\u6362\u72B6\u6001\u7B5B\u9009\uFF0C\u6216\u6E05\u7A7A\u641C\u7D22\u5173\u952E\u8BCD\u3002")), /* @__PURE__ */ React3.createElement("div", { className: "msn-empty-actions" }, /* @__PURE__ */ React3.createElement("button", { type: "button", className: "msn-btn small", onClick: () => {
+  )))), /* @__PURE__ */ React3.createElement("div", { className: "msn-notes-main" }, /* @__PURE__ */ React3.createElement("div", { className: "msn-banners", style: { margin: "-14px -14px 14px" } }, offline ? /* @__PURE__ */ React3.createElement("div", { className: "msn-banner offline" }, /* @__PURE__ */ React3.createElement(WifiOffIcon, { size: 14 }), /* @__PURE__ */ React3.createElement("span", { className: "msn-banner-text" }, tr("\u5F53\u524D\u79BB\u7EBF\uFF1A\u5386\u53F2\u4FBF\u7B7E\u4ECD\u53EF\u67E5\u770B\u548C\u7F16\u8F91\u3002\u7F51\u7EDC\u6216\u672C\u5730\u670D\u52A1\u6062\u590D\u540E\u5373\u53EF\u91CD\u65B0\u62C9\u53D6\u90AE\u4EF6\u3002"))) : null, !offline && state.sync.sourceOk === false ? /* @__PURE__ */ React3.createElement("div", { className: "msn-banner error" }, /* @__PURE__ */ React3.createElement(AlertIcon, { size: 14 }), /* @__PURE__ */ React3.createElement("span", { className: "msn-banner-text" }, configured ? tf("\u90AE\u4EF6\u540C\u6B65\u5931\u8D25\uFF1A{error}", { error: trServer(state.sync.lastError) || tr("\u8BF7\u68C0\u67E5\u90AE\u7BB1\u914D\u7F6E\u540E\u91CD\u8BD5") }) : tr("\u5C1A\u672A\u914D\u7F6E\u90AE\u7BB1\uFF1A\u8BF7\u5728\u8BBE\u7F6E\u91CC\u586B\u5199 IMAP \u670D\u52A1\u5668\u548C\u5E94\u7528\u4E13\u7528\u5BC6\u7801")), /* @__PURE__ */ React3.createElement("button", { type: "button", className: "msn-btn small", onClick: () => setSettingsOpen(true) }, tr("\u53BB\u8BBE\u7F6E"))) : null, transientError ? /* @__PURE__ */ React3.createElement("div", { className: "msn-banner error" }, /* @__PURE__ */ React3.createElement(AlertIcon, { size: 14 }), /* @__PURE__ */ React3.createElement("span", { className: "msn-banner-text" }, tf("\u672C\u5730\u670D\u52A1\u6682\u65F6\u4E0D\u53EF\u8FBE\uFF1A{error}", { error: transientError })), /* @__PURE__ */ React3.createElement("button", { type: "button", className: "msn-btn small", onClick: () => void refresh(true, true) }, tr("\u91CD\u8BD5"))) : null, state.sync.lastError && state.sync.sourceOk ? /* @__PURE__ */ React3.createElement("div", { className: "msn-banner error" }, /* @__PURE__ */ React3.createElement(AlertIcon, { size: 14 }), /* @__PURE__ */ React3.createElement("span", { className: "msn-banner-text" }, trServer(state.sync.lastError))) : null), batchMode ? /* @__PURE__ */ React3.createElement("div", { className: "msn-batch-bar" }, /* @__PURE__ */ React3.createElement("span", null, tf("\u5DF2\u9009 {count} \u5F20", { count: selected.size })), /* @__PURE__ */ React3.createElement("button", { type: "button", className: "msn-btn small", onClick: () => setSelected(new Set(visible.map((n) => n.id))), disabled: busy !== null }, tr("\u5168\u9009\u672C\u9875")), /* @__PURE__ */ React3.createElement("button", { type: "button", className: "msn-btn small", onClick: () => setSelected(/* @__PURE__ */ new Set()), disabled: busy !== null || selected.size === 0 }, tr("\u6E05\u7A7A")), /* @__PURE__ */ React3.createElement("span", { className: "msn-notes-spacer" }), /* @__PURE__ */ React3.createElement("select", { className: "msn-select", style: { width: 96 }, value: batchStatus, onChange: (event) => setBatchStatus(event.target.value), "aria-label": tr("\u6279\u91CF\u76EE\u6807\u72B6\u6001") }, /* @__PURE__ */ React3.createElement("option", { value: "todo" }, tr("\u5F85\u529E")), /* @__PURE__ */ React3.createElement("option", { value: "in_progress" }, tr("\u8FDB\u884C\u4E2D")), /* @__PURE__ */ React3.createElement("option", { value: "done" }, tr("\u5DF2\u5B8C\u6210"))), /* @__PURE__ */ React3.createElement("button", { type: "button", className: "msn-btn primary small", onClick: () => void doBatchStatus(batchStatus), disabled: busy !== null || selected.size === 0 }, tr("\u5E94\u7528"))) : null, visible.length === 0 ? query || filter !== "all" ? /* @__PURE__ */ React3.createElement("div", { className: "msn-empty", style: { minHeight: 200 } }, /* @__PURE__ */ React3.createElement(SearchIcon, { size: 24 }), /* @__PURE__ */ React3.createElement("div", { className: "msn-empty-title" }, tr("\u6CA1\u6709\u5339\u914D\u7684\u4FBF\u7B7E")), /* @__PURE__ */ React3.createElement("div", { className: "msn-empty-text" }, tr("\u8BD5\u8BD5\u5207\u6362\u72B6\u6001\u7B5B\u9009\uFF0C\u6216\u6E05\u7A7A\u641C\u7D22\u5173\u952E\u8BCD\u3002")), /* @__PURE__ */ React3.createElement("div", { className: "msn-empty-actions" }, /* @__PURE__ */ React3.createElement("button", { type: "button", className: "msn-btn small", onClick: () => {
     setFilter("all");
     setQuery("");
   } }, tr("\u6E05\u9664\u7B5B\u9009")))) : /* @__PURE__ */ React3.createElement(
@@ -3461,7 +3840,7 @@ function App() {
       onSync: () => void doSync(),
       syncing: busy === "sync"
     }
-  ) : /* @__PURE__ */ React3.createElement("div", { className: "msn-grid", style: { gridTemplateColumns: `repeat(${columns}, minmax(0, 1fr))` } }, visible.map((note) => /* @__PURE__ */ React3.createElement(
+  ) : /* @__PURE__ */ React3.createElement("div", { className: "msn-grid" }, visible.map((note) => /* @__PURE__ */ React3.createElement(
     NoteCard,
     {
       key: note.id,
@@ -3484,9 +3863,9 @@ function App() {
       onAdopt: doAdopt,
       onDismiss: doDismissUpdate,
       onOpenMail: setDetail,
-      onToast: notify
+      onToast: notify2
     }
-  ))), showDone ? /* @__PURE__ */ React3.createElement("details", { className: "msn-done", open: filter === "done" }, /* @__PURE__ */ React3.createElement("summary", null, /* @__PURE__ */ React3.createElement("span", { className: "chev" }, /* @__PURE__ */ React3.createElement(ChevronIcon, { size: 13 })), tr("\u5DF2\u5B8C\u6210"), /* @__PURE__ */ React3.createElement("span", { className: "msn-count" }, done.length), /* @__PURE__ */ React3.createElement("span", { style: { fontWeight: 400, color: "var(--msn-faint)", fontSize: 11 } }, filter === "done" ? tr("\uFF08\u5F53\u524D\u7B5B\u9009\uFF1A\u5DF2\u5B8C\u6210\uFF09") : tr("\u4E0D\u5360\u7528\u4E3B\u89C6\u7EBF\uFF0C\u70B9\u51FB\u5C55\u5F00"))), visibleDone.length === 0 ? /* @__PURE__ */ React3.createElement("div", { className: "msn-left-empty", style: { marginTop: 8 } }, tr("\u6CA1\u6709\u5DF2\u5B8C\u6210\u7684\u4FBF\u7B7E\u3002")) : /* @__PURE__ */ React3.createElement("div", { className: "msn-grid", style: { gridTemplateColumns: `repeat(${columns}, minmax(0, 1fr))` } }, visibleDone.map((note) => /* @__PURE__ */ React3.createElement(
+  ))), showDone ? /* @__PURE__ */ React3.createElement("details", { className: "msn-done", open: filter === "done" }, /* @__PURE__ */ React3.createElement("summary", null, /* @__PURE__ */ React3.createElement("span", { className: "chev" }, /* @__PURE__ */ React3.createElement(ChevronIcon, { size: 13 })), tr("\u5DF2\u5B8C\u6210"), /* @__PURE__ */ React3.createElement("span", { className: "msn-count" }, done.length), /* @__PURE__ */ React3.createElement("span", { style: { fontWeight: 400, color: "var(--msn-faint)", fontSize: 11 } }, filter === "done" ? tr("\uFF08\u5F53\u524D\u7B5B\u9009\uFF1A\u5DF2\u5B8C\u6210\uFF09") : tr("\u4E0D\u5360\u7528\u4E3B\u89C6\u7EBF\uFF0C\u70B9\u51FB\u5C55\u5F00"))), visibleDone.length === 0 ? /* @__PURE__ */ React3.createElement("div", { className: "msn-left-empty", style: { marginTop: 8 } }, tr("\u6CA1\u6709\u5DF2\u5B8C\u6210\u7684\u4FBF\u7B7E\u3002")) : /* @__PURE__ */ React3.createElement("div", { className: "msn-grid" }, visibleDone.map((note) => /* @__PURE__ */ React3.createElement(
     NoteCard,
     {
       key: note.id,
@@ -3501,7 +3880,7 @@ function App() {
       onAdopt: doAdopt,
       onDismiss: doDismissUpdate,
       onOpenMail: setDetail,
-      onToast: notify
+      onToast: notify2
     }
   )))) : null))), showOnboarding ? /* @__PURE__ */ React3.createElement(
     Onboarding,
@@ -3534,20 +3913,9 @@ function App() {
       onResetAccount: () => void doResetAccount(),
       onAddAccount: doAddAccount,
       onRemoveAccount: doRemoveAccount,
-      onToast: notify
+      onToast: notify2
     }
-  ) : null, detail ? /* @__PURE__ */ React3.createElement(MailDetailDialog, { note: detail, onClose: () => setDetail(null), onToast: notify }) : null, boardDialog ? /* @__PURE__ */ React3.createElement(
-    BoardNoteDialog,
-    {
-      initial: boardDialog.initial,
-      colors: boardPalette.colors,
-      colorsLocked: boardPalette.locked,
-      statuses: boardStatuses,
-      onSave: (input) => doSaveBoardNote(input),
-      onClose: () => setBoardDialog(null),
-      onToast: notify
-    }
-  ) : null, confirm ? /* @__PURE__ */ React3.createElement(ConfirmDialog, { confirm, onCancel: () => setConfirm(null) }) : null, undos.length ? /* @__PURE__ */ React3.createElement("div", { className: "msn-undo-stack", role: "status" }, undos.map((entry) => /* @__PURE__ */ React3.createElement("div", { className: "msn-undo", key: entry.id }, /* @__PURE__ */ React3.createElement("span", { className: "grow" }, tf("\u5DF2\u5220\u9664\u300C{title}\u300D", { title: entry.title })), /* @__PURE__ */ React3.createElement("button", { type: "button", onClick: () => void doUndo(entry.id) }, tf("\u64A4\u9500\uFF08{s}s\uFF09", { s: Math.max(0, Math.ceil((entry.until - Date.now()) / 1e3)) }))))) : null, toast ? /* @__PURE__ */ React3.createElement("div", { className: `msn-toast ${toast.kind === "error" ? "error" : ""}`, role: "status" }, toast.text) : null);
+  ) : null, detail ? /* @__PURE__ */ React3.createElement(MailDetailDialog, { note: detail, onClose: () => setDetail(null), onToast: notify2 }) : null, confirm ? /* @__PURE__ */ React3.createElement(ConfirmDialog, { confirm, onCancel: () => setConfirm(null) }) : null, undos.length ? /* @__PURE__ */ React3.createElement("div", { className: "msn-undo-stack", role: "status" }, undos.map((entry) => /* @__PURE__ */ React3.createElement("div", { className: "msn-undo", key: entry.id }, /* @__PURE__ */ React3.createElement("span", { className: "grow" }, tf("\u5DF2\u5220\u9664\u300C{title}\u300D", { title: entry.title })), /* @__PURE__ */ React3.createElement("button", { type: "button", onClick: () => void doUndo(entry.id) }, tf("\u64A4\u9500\uFF08{s}s\uFF09", { s: Math.max(0, Math.ceil((entry.until - Date.now()) / 1e3)) }))))) : null, toast ? /* @__PURE__ */ React3.createElement("div", { className: `msn-toast ${toast.kind === "error" ? "error" : ""}`, role: "status" }, toast.text) : null);
 }
 function ensureStyles() {
   if (typeof document === "undefined") return;
@@ -3626,13 +3994,15 @@ function watchDarkTheme() {
     window.matchMedia("(prefers-color-scheme: dark)").addEventListener?.("change", schedule);
   }
 }
-var inject = ["slots", "layout"];
+var inject = ["slots", "layout", "locale"];
 function apply(ctx) {
   ensureStyles();
   watchDarkTheme();
+  ctx.effect(() => bindLocale(ctx.locale), "mail-sticky-notes: locale");
   ctx.slots.inject("main", function() {
     return ctx.slots.register(
-      { name: "main", key: "mail-sticky-notes", label: tr("\u90AE\u4EF6\u4FBF\u7B7E") },
+      // 标签用 thunk：侧边栏/主面板在每次渲染时按当前语言取名称。
+      { name: "main", key: "mail-sticky-notes", label: () => tr("\u90AE\u4EF6\u4FBF\u7B7E") },
       function MainPanel() {
         return /* @__PURE__ */ React3.createElement(ErrorBoundary, null, /* @__PURE__ */ React3.createElement(App, null));
       }
@@ -3640,7 +4010,7 @@ function apply(ctx) {
   });
   ctx.slots.inject("sidebar.panellist", function() {
     return ctx.slots.register(
-      { name: "sidebar.panellist", id: "mail-sticky-notes", order: 12, label: tr("\u90AE\u4EF6\u4FBF\u7B7E") },
+      { name: "sidebar.panellist", id: "mail-sticky-notes", order: 12, label: () => tr("\u90AE\u4EF6\u4FBF\u7B7E") },
       function SidebarEntry(props) {
         return /* @__PURE__ */ React3.createElement(NoteIcon, { size: props.size, className: props.active ? "msn-active-icon" : void 0 });
       }

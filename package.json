@@ -1,26 +1,14 @@
 {
   "name": "dsh-mail-sticky-notes",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "description": "Turn incoming mail into a sticky-note wall inside DeepSeek Harness, with an independent free-form card area.",
-  "icon": "./icon.svg",
-  "license": "MIT",
-  "author": "nk6tnyvw2z-pixel",
-  "repository": {
-    "type": "git",
-    "url": "git+https://github.com/nk6tnyvw2z-pixel/dsh-mail-sticky-notes.git"
-  },
-  "publishConfig": {
-    "access": "public"
-  },
   "main": "index.js",
-  "engines": {
-    "dsh": ">=0.2.2-rc.5"
-  },
   "exports": {
     ".": "./index.js",
     "./client": "./client.js",
     "./cordis.patch.yml": "./cordis.patch.yml",
     "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.svg",
     "./icon.svg": "./icon.svg",
     "./package.json": "./package.json"
   },
@@ -36,7 +24,10 @@
   "scripts": {
     "build": "node build.mjs",
     "typecheck": "tsc --noEmit",
-    "test": "node tests/run.mjs"
+    "lint": "node scripts/lint.mjs",
+    "test": "node tests/run.mjs",
+    "pack": "node scripts/check-pack.mjs",
+    "gates": "node scripts/gates.mjs"
   },
   "dsh": {
     "bundle": {
@@ -45,11 +36,34 @@
     "client": {
       "platform": "web",
       "immediately": true,
-      "inject": ["@deepseek-ai/dsh-client-ui-conversation"]
+      "inject": [
+        "@deepseek-ai/dsh-client-ui-conversation"
+      ]
     }
   },
   "dependencies": {
     "imapflow": "2.12.2",
     "mailparser": "3.15.2"
+  },
+  "devDependencies": {
+    "@esbuild/win32-x64": "0.25.12",
+    "@types/node": "^24.0.0",
+    "@types/react": "^19.0.0",
+    "esbuild": "^0.25.0",
+    "typescript": "^5.7.0"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "engines": {
+    "dsh": ">=0.2.2-rc.5 <0.5.0",
+    "node": ">=22.19.0"
+  },
+  "icon": "./icon.svg",
+  "license": "MIT",
+  "author": "nk6tnyvw2z-pixel",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/nk6tnyvw2z-pixel/dsh-mail-sticky-notes.git"
   }
 }
